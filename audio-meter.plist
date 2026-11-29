@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.agy-theme-pure.audio-meter</string>
+<key>CFBundleName</key><string>AGY Theme Pure</string>
+<key>NSAudioCaptureUsageDescription</key><string>使用系统播放音频让会话轨道随音乐跳动。音频仅在本机内存中处理。</string>
+</dict></plist>

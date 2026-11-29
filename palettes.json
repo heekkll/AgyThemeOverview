@@ -1,0 +1,175 @@
+{
+  "classic": {
+    "label": {
+      "zh-CN": "Codex",
+      "zh-TW": "Codex",
+      "ja": "Codex",
+      "ko": "Codex",
+      "en": "Codex"
+    },
+    "colors": {
+      "paper": ["#f8f8f8", "#202020"],
+      "canvas": ["#ffffff", "#181818"],
+      "composer": ["#ffffff", "#343434"],
+      "popover": ["#ffffff", "#2b2b2b"],
+      "ink": ["#1a1d20", "#ffffff"],
+      "text": ["#46474b", "#d4d4d4"],
+      "muted": ["#8a8b8c", "#929292"],
+      "line": ["#e7e7e7", "#393838"],
+      "selected": ["#ededed", "#383737"],
+      "hover": ["#f0f0f0", "#303030"],
+      "message-fill": ["#f2f2f2", "#2b2b2b"],
+      "message-ink": ["#1a1d20", "#ffffff"],
+      "inline-code": ["#e8eaea", "#333333"],
+      "link": ["#1d63c4", "#6ba5ff"],
+      "action-fill": ["#1a1d20", "#ffffff"],
+      "action-ink": ["#ffffff", "#181818"],
+      "sidebar-divider": ["#e7e7e7", "#313131"],
+      "quota-ink": ["#686868", "#bfbfbf"],
+      "quota-rail": ["#dfdfdf", "#494949"],
+      "progress-fill": "var(--agy-quota-ink)",
+      "progress-track": "var(--agy-quota-rail)",
+      "quota-stop": ["#cdcdcd", "#5d5c5c"],
+      "quota-caption": ["#66686b", "#acacac"],
+      "nav-disabled": ["#cdced0", "#545454"],
+      "model-hover": ["rgb(0 0 0 / 6%)", "rgb(255 255 255 / 9%)"],
+      "model-outline": ["rgb(0 0 0 / 14%)", "rgb(255 255 255 / 14%)"],
+      "model-surface": ["rgb(255 255 255 / 96%)", "rgb(45 45 45 / 93%)"],
+      "sheet-edge": ["#ededed", "#2b2b2b"],
+      "title-selected": ["#f2f2f2", "#323232"],
+      "navigator-line": ["#d1d3d3", "#464646"],
+      "navigator-current": ["#757779", "#a3a3a3"],
+      "quote-line": ["#e4e4e5", "#424242"],
+      "placeholder": ["#c6c6c7", "#9a9a9a"],
+      "footer-hover": ["rgb(26 29 32 / 5%)", "rgb(255 255 255 / 8%)"],
+      "footer-pressed": ["rgb(26 29 32 / 4%)", "rgb(255 255 255 / 12%)"],
+      "caption": ["#8e8f90", "#9a9a9a"]
+    },
+    "navigation": {
+      "selected": ["#ededed", "#303030"],
+      "hover": ["#f0f0f0", "#282828"]
+    }
+  },
+  "claude": {
+    "label": {
+      "zh-CN": "Claude Code",
+      "zh-TW": "Claude Code",
+      "ja": "Claude Code",
+      "ko": "Claude Code",
+      "en": "Claude Code"
+    },
+    "colors": {
+      "paper": ["#fcfcfb", "#151515"],
+      "canvas": ["#f9f9f7", "#0b0b0b"],
+      "composer": ["#ffffff", "#1a1a19"],
+      "popover": ["#ffffff", "#20201f"],
+      "ink": ["#0b0b0b", "#f0efec"],
+      "text": ["#52514e", "#c3c2b7"],
+      "muted": ["#6d6b67", "#a5a49a"],
+      "line": ["#e1e0d9", "#383835"],
+      "selected": ["#e7e6e1", "#2c2c2a"],
+      "hover": ["#f0efec", "#20201f"],
+      "message-fill": ["rgb(11 11 11 / 5%)", "rgb(255 255 255 / 5%)"],
+      "link": ["#184f95", "#6da7ec"],
+      "progress-fill": ["#ad6348", "#d99578"],
+      "progress-track": ["#e9e3dc", "#433933"]
+    },
+    "selectedConversation": {
+      "selected": ["#edece8", "#2c2c2a"]
+    }
+  },
+  "sage": {
+    "label": {
+      "zh-CN": "淡绿",
+      "zh-TW": "淡綠",
+      "ja": "セージ",
+      "ko": "세이지",
+      "en": "Sage"
+    },
+    "colors": {
+      "paper": ["#e9f1e8", "#1c2922"],
+      "canvas": ["#f3f8f1", "#142019"],
+      "composer": ["#fbfdf9", "#233229"],
+      "popover": ["#fbfdf9", "#28382e"],
+      "ink": ["#24382a", "#e4eee5"],
+      "text": ["#405747", "#c5d6c9"],
+      "muted": ["#556b5b", "#a1b7a8"],
+      "line": ["#c9d8c8", "#394d40"],
+      "selected": ["#d3e4d3", "#354c3c"],
+      "hover": ["#dfebdf", "#2c3e32"],
+      "message-fill": ["#dfeddc", "#304638"],
+      "inline-code": ["#e0eade", "#304237"],
+      "link": ["#296440", "#9dd3ac"],
+      "action-fill": ["#447451", "#a1cdaa"],
+      "action-ink": ["#ffffff", "#15291c"],
+      "progress-fill": "var(--agy-action-fill)",
+      "progress-track": "var(--agy-hover)"
+    }
+  },
+  "mist": {
+    "label": {"zh-CN": "雾蓝", "zh-TW": "霧藍", "ja": "霧の青", "ko": "안개빛 파랑", "en": "Blue Mist"},
+    "colors": {
+      "paper": ["#e7eff5", "#1d2a35"],
+      "canvas": ["#f3f7fa", "#14202b"],
+      "composer": ["#fcfdff", "#253441"],
+      "popover": ["#fbfdff", "#2b3b48"],
+      "ink": ["#213645", "#e5eff6"],
+      "text": ["#405766", "#c4d6e2"],
+      "muted": ["#546b7a", "#a5bbc9"],
+      "line": ["#c8d7e1", "#3a4e5d"],
+      "selected": ["#d1e3ee", "#324e60"],
+      "hover": ["#dfeaf1", "#293d4b"],
+      "message-fill": ["#dcebf4", "#294454"],
+      "inline-code": ["#e2ebf1", "#2b3e4c"],
+      "link": ["#275e82", "#9bcfea"],
+      "action-fill": ["#386c8b", "#a2cfe7"],
+      "action-ink": ["#ffffff", "#122d3c"],
+      "progress-fill": ["#467897", "#85b9d6"],
+      "progress-track": ["#dce7ef", "#334956"]
+    }
+  },
+  "wisteria": {
+    "label": {"zh-CN": "浅藤紫", "zh-TW": "淺藤紫", "ja": "藤色", "ko": "등나무 보라", "en": "Wisteria"},
+    "colors": {
+      "paper": ["#eee9f4", "#292333"],
+      "canvas": ["#f8f5fb", "#1e1926"],
+      "composer": ["#fdfbff", "#312a3b"],
+      "popover": ["#fdfbff", "#383040"],
+      "ink": ["#34283f", "#f0e9f5"],
+      "text": ["#554762", "#d5c8df"],
+      "muted": ["#6d5e77", "#b9a9c6"],
+      "line": ["#d9cfe2", "#4d405a"],
+      "selected": ["#e1d5ed", "#4a395a"],
+      "hover": ["#e9e1f0", "#382d44"],
+      "message-fill": ["#eae0f3", "#41324e"],
+      "inline-code": ["#ece5f2", "#3c3146"],
+      "link": ["#694582", "#d6b4ee"],
+      "action-fill": ["#78568e", "#cfb2e1"],
+      "action-ink": ["#ffffff", "#2c1c37"],
+      "progress-fill": ["#88659c", "#c3a1d8"],
+      "progress-track": ["#e8dfef", "#4b3b55"]
+    }
+  },
+  "sand": {
+    "label": {"zh-CN": "暖沙", "zh-TW": "暖沙", "ja": "砂色", "ko": "따뜻한 모래색", "en": "Warm Sand"},
+    "colors": {
+      "paper": ["#f1e9d8", "#302a20"],
+      "canvas": ["#faf6ec", "#231f18"],
+      "composer": ["#fffdf7", "#393226"],
+      "popover": ["#fffdf8", "#40382b"],
+      "ink": ["#3b3224", "#f4ecdc"],
+      "text": ["#594e3b", "#dbcfb9"],
+      "muted": ["#72644e", "#beaf94"],
+      "line": ["#ded3bd", "#534836"],
+      "selected": ["#e7d9ba", "#51432c"],
+      "hover": ["#ede3cd", "#403727"],
+      "message-fill": ["#efe3c9", "#493d2b"],
+      "inline-code": ["#eee6d5", "#403829"],
+      "link": ["#785822", "#e6c487"],
+      "action-fill": ["#815f2c", "#dbbd86"],
+      "action-ink": ["#ffffff", "#302411"],
+      "progress-fill": ["#906e35", "#cfae72"],
+      "progress-track": ["#e9dfc9", "#4d4331"]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+# AgyThemeOverview（AGY Theme Pure · Windows & macOS Codex 定制版）
+
+基于开源项目 [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)（MIT License）打造的 **Windows 完整适配 + 真实 Codex 配色 + 文件右键菜单增强版**，同时兼容 macOS，无侵入、零修改 Antigravity 应用本体。
+
+当前已验证适配 **Antigravity 2.35.2 / 2.36.0**。
+
+---
+
+## 核心特性与相对原版的增强
+
+### 1. 完整支持 Windows 10 / 11（同时保留 macOS 支持）
+- **无黑框持久后台守护**：通过独立于 `app/` 的 `supervisor.mjs` + `start-hidden.vbs` + WMI `Win32_Process.Create` 拉起，彻底脱离终端/IDE 进程树，重启 Antigravity 也不会掉线。
+- **自动开机自启**：写入当前用户注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AgyThemePure`（无需管理员权限）。
+- **快捷方式自动注入调试参数**：安装时自动为开始菜单、任务栏、桌面的 `Antigravity.lnk` 补充 `--remote-debugging-port=0`（卸载时自动还原），打开软件即秒加载主题；同时保留冷启动 `EnumWindows` + `WM_CLOSE` 兜底重开机制。
+- **零外部依赖的会话缓存统计**：优先使用 Node.js 内置 `node:sqlite` 只读查询本地对话 `.db`，无需手动安装 `sqlite3`。
+- **Windows 原生音频可视化**：新增 C# 5 WASAPI Loopback 频谱捕获模块（`audio-meter.cs`），开启音频可视化时通过系统自带 `.NET Framework 4.8` `csc.exe` 自动编译运行，音频仅在本地内存分析。
+- **Windows 顶栏与字体优化**：移除左侧 macOS 红绿灯留白并将侧栏折叠按钮对齐 52px 导航轨；优先使用 `Segoe UI Variable` / `Microsoft YaHei UI` / `Cascadia Mono`。
+- **更新安全保护**：拦截仅支持 macOS 的上游压缩包，避免应用内更新误覆盖 Windows 适配与自定义配色。
+
+### 2. 真实 Codex 桌面端配色（已调整）
+默认 `Codex`（`classic`）配色已调校为真实 Codex 桌面端风格（同时保留 `Claude Code`、`淡绿`、`雾蓝`、`浅藤紫`、`暖沙` 共 6 套明暗配色）：
+- **用户消息气泡**：中性灰（浅色 `#f2f2f2` / 深色 `#2b2b2b`）+ 黑白高对比文字
+- **文件胶囊与超链接**：Codex 蓝（浅色 `#1d63c4` / 深色 `#6ba5ff`）
+- **发送 / 语音按钮**：高对比黑白按钮（深色白底黑图标 / 浅色黑底白图标）
+
+### 3. 新增 Codex 风格「本地文件链接右键菜单」
+右键点击对话中任意本地文件链接，即可弹出快捷菜单（按住 `Shift + 右键` 可临时使用原生右键菜单）：
+- **打开文件**：调用系统默认程序打开
+- **在 VS Code 中打开**（自动检测本机 `Code.exe`，带 `#L行号` 自动 `--goto` 跳转）
+- **打开方式 ›**：二级菜单支持「记事本」、「VS Code」以及调用 Windows 原生「选择其他应用…」对话框
+- **另存为...**：调用系统原生保存文件对话框另存副本
+- **复制路径**：复制完整本地绝对路径到剪贴板
+- **复制文件内容**：读取文件 UTF-8 内容并复制到剪贴板（上限 5 MB）
+- **在资源管理器中打开**（macOS：在访达中显示）：直接高亮选中目标文件
+
+### 4. 完整保留原版核心能力
+- **五语言界面本地化**：简体中文、繁體中文、English、日本語、한국어，覆盖 1,300+ 词条与原生右键菜单。
+- **侧栏 Gemini 订阅额度监控**：直观展示 5 小时与每周剩余额度，点击可查看各模型组剩余百分比与重置时间。
+- **输入框上下文与回答用量面板**：查看上下文已用量、占比明细、**本次会话与上次回答的缓存命中率**、输出 Token、生成速率（TPS）与首 Token 耗时。
+- **流彩输入框动效 & 思考动图**：可在「设置 → AGY Theme Pure」随时开关所有视觉与功能项。
+
+---
+
+## 在新电脑上快速复刻安装
+
+### 环境要求
+- **系统**：Windows 10 / 11（x64）或 macOS
+- **Node.js**：`>= 20.19`（推荐 **Node.js 22 / 24 LTS**，内置 `node:sqlite` 可直接启用会话缓存命中率统计）
+- **Antigravity**：桌面端（建议 `2.35.2` / `2.36.0`）
+
+### 方式 A：Windows 一键安装（推荐）
+
+1. 先**完全退出**正在运行的 Antigravity。
+2. 克隆或下载解压本仓库到任意目录，然后二选一：
+   - **双击运行**目录中的 `一键安装.bat`；
+   - 或在 PowerShell 中进入仓库目录执行：
+     ```powershell
+     .\install-win.ps1
+     ```
+3. 安装完成后，**直接从开始菜单或任务栏打开 Antigravity**，1～2 秒内主题与中文界面会自动生效。
+
+### 方式 B：Windows 手动命令行安装
+
+```powershell
+git clone https://github.com/heekkll/AgyThemeOverview.git
+cd AgyThemeOverview
+npm ci
+node install.mjs install
+```
+
+完成后完全退出并重新打开 Antigravity 即可（或直接运行 `node install.mjs launch` 启动）。
+
+### 方式 C：macOS 安装
+
+```sh
+git clone https://github.com/heekkll/AgyThemeOverview.git
+cd AgyThemeOverview
+npm ci
+node install.mjs install --launch
+```
+
+---
+
+## 常用管理命令
+
+安装完成后，运行代码会复制到 `~/.gemini/antigravity/agy-theme-pure/app/`，之后即使移走源码目录，也可以通过以下路径调用管理命令（Windows 下将 `~` 替换为 `%USERPROFILE%`）：
+
+| 场景 | 命令 |
+| :--- | :--- |
+| 查看运行状态与调试连接 | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs status` |
+| 环境与依赖一键诊断 | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs doctor` |
+| 以调试模式直接启动 Antigravity | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs launch` |
+| 源码目录前台运行 / 改样式热重载 | `npm start`（`Ctrl+C` 还原并退出） |
+| 运行自动化测试套件 | `npm test` |
+| 卸载后台服务并还原快捷方式 | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs uninstall` |
+| 彻底卸载并清空偏好设置与日志 | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs uninstall --purge` |
+
+---
+
+## 官方 Antigravity 更新后的维护说明
+
+- **日常更新**：插件不修改 Antigravity 应用本体，官方推送更新时可直接放心更新。
+- **若更新后主题未自动加载**：可能是官方更新器重置了 `Antigravity.lnk` 快捷方式参数，重新执行一次：
+  ```powershell
+  node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs install
+  ```
+  再重启 Antigravity 即可恢复。
+- **本地文件位置（Windows）**：
+  - 程序目录：`%USERPROFILE%\.gemini\antigravity\agy-theme-pure\app\`
+  - 偏好配置：`%USERPROFILE%\.gemini\antigravity\agy-theme-pure\preferences.json`
+  - 运行日志：`%USERPROFILE%\.gemini\antigravity\agy-theme-pure\agy-theme-pure.log`
+
+---
+
+## 致谢与协议
+
+- 上游项目：[imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)
+- 开源协议：[MIT License](./LICENSE)（非官方社区项目，与 Google、Antigravity、OpenAI 或 Anthropic 无隶属关系）
