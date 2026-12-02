@@ -824,7 +824,20 @@ function mountSidebar(css, version, localize, capabilities = {}) {
   function installFileContextMenu() {
     const isWin = root.dataset.agyPlatform === 'win32';
     const hasVsCode = Boolean(capabilities?.hasVsCode);
-    const vscodeIcon = '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0065A9" d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/><path fill="#007ACC" d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63 3.781 2.87 7.178-5.448v10.896l5.146 2.612A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352z"/><path fill="#1F9CF0" d="M18.004 17.448V6.552L24 3.939v16.121l-5.996-2.612z"/></svg>';
+    const openWithApps = Array.isArray(capabilities?.openWithApps) ? capabilities.openWithApps : [];
+    const icons = {
+      vscode: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0065A9" d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/><path fill="#007ACC" d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63 3.781 2.87 7.178-5.448v10.896l5.146 2.612A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352z"/><path fill="#1F9CF0" d="M18.004 17.448V6.552L24 3.939v16.121l-5.996-2.612z"/></svg>',
+      visualstudio: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7B43B8" d="M17.5 1.5L9 9.7 3.8 5.8 1.5 7v10l2.3 1.2L9 14.3l8.5 8.2 5-2.1V3.6l-5-2.1zm0 6.2v8.6L12.1 12l5.4-4.3z"/><path fill="#A66EE8" d="M17.5 1.5v6.2L12.1 12l5.4 4.3v6.2l5-2.1V3.6l-5-2.1z"/></svg>',
+      sublime: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#4D4D4E"/><path fill="#FF9800" d="M17.8 7.4L6.2 11.1V7.9l11.6-3.7v3.2zm0 5.4L6.2 16.5v-3.2l11.6-3.7v3.2zm0 5.4l-11.6 3.6v-3.2l11.6-3.6v3.2z"/></svg>',
+      cursor: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.7 8 12 11.7 5.3 8 12 4.3zm-7 5.4l6 3.3v6.7l-6-3.3V9.7zm8 10v-6.7l6-3.3v6.7l-6 3.3z"/></svg>',
+      notepadpp: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="3" fill="#70B953"/><path fill="#fff" d="M7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z"/></svg>',
+      typora: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#F2F2F2" stroke="#999" stroke-width="1"/><path fill="#222" d="M7.5 7h9v2.2h-3.3V17h-2.4V9.2H7.5z"/></svg>',
+      antigravity: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M12 3.2c-3.8 0-4.6 9.8-8.2 14.3-1.2 1.5.5 2.4 1.8 1.5 3.1-2.2 3.2-6.4 6.4-6.4s3.3 4.2 6.4 6.4c1.3.9 3 0 1.8-1.5C16.6 13 15.8 3.2 12 3.2z"/></svg>',
+      notepad: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="#4BA3E3"/><path fill="#fff" d="M7.5 8h9v1.5h-9zm0 3.5h9V13h-9zm0 3.5h6v1.5h-6z"/></svg>',
+      defaultApp: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M3 8h18v1.5H3z"/><circle cx="6.2" cy="6.2" r="0.9" fill="#E66465"/><circle cx="9.2" cy="6.2" r="0.9" fill="#F5B942"/><circle cx="12.2" cy="6.2" r="0.9" fill="#52C46E"/></svg>',
+      explorer: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F3C14B" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.2l2 2h6.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11z"/><path fill="#E3A92B" d="M3 9h18v1.2H3z"/></svg>',
+      terminal: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5" fill="#2B2B2B" stroke="#666" stroke-width="1.2"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6.8 9.2l3.1 2.8-3.1 2.8M12 15h4.5"/></svg>'
+    };
 
     const menu = document.createElement('div');
     menu.className = 'agy-file-menu';
@@ -882,14 +895,15 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       try { if (menu.matches(':popover-open')) menu.hidePopover(); } catch {}
     }
 
-    function trigger(action) {
+    function trigger(action, appId) {
       const href = currentHref;
       hide();
       if (!href || typeof window.__agyPureFileAction !== 'function') return;
-      window.__agyPureFileAction(JSON.stringify({ action, href }));
+      const payload = appId ? { action, appId, href } : { action, href };
+      window.__agyPureFileAction(JSON.stringify(payload));
     }
 
-    function makeItem(label, action, iconHtml = '') {
+    function makeItem(label, action, iconHtml = '', appId) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'agy-file-menu-item';
@@ -901,15 +915,29 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       text.className = 'agy-file-menu-label';
       text.textContent = label;
       btn.append(slot, text);
-      btn.addEventListener('click', () => trigger(action));
+      btn.addEventListener('click', () => trigger(action, appId));
       return btn;
+    }
+
+    function positionSubmenu(subWrap, submenu) {
+      submenu.style.top = '-5px';
+      const rect = submenu.getBoundingClientRect();
+      if (!rect.height) return;
+      const pad = 8;
+      const overflowBottom = rect.bottom - (window.innerHeight - pad);
+      if (overflowBottom > 0) {
+        const wrapRect = subWrap.getBoundingClientRect();
+        const maxUp = wrapRect.top - pad;
+        const shift = Math.min(overflowBottom, Math.max(0, maxUp));
+        submenu.style.top = (-5 - shift) + 'px';
+      }
     }
 
     function buildMenu() {
       menu.replaceChildren();
       menu.append(makeItem(t('fileMenu.open'), 'open'));
       if (hasVsCode) {
-        menu.append(makeItem(t('fileMenu.openInVscode'), 'openInVscode', vscodeIcon));
+        menu.append(makeItem(t('fileMenu.openInVscode'), 'openInVscode', icons.vscode));
       }
 
       if (isWin) {
@@ -927,12 +955,33 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         const submenu = document.createElement('div');
         submenu.className = 'agy-file-submenu';
         submenu.setAttribute('role', 'menu');
-        submenu.append(makeItem(t('fileMenu.openInNotepad'), 'openInNotepad'));
-        if (hasVsCode) submenu.append(makeItem('VS Code', 'openInVscode', vscodeIcon));
+
+        const editorIds = ['vscode', 'visualstudio', 'sublime', 'cursor', 'notepadpp', 'typora', 'antigravity', 'notepad'];
+        for (const id of editorIds) {
+          const app = openWithApps.find(item => item.id === id);
+          if (!app) continue;
+          const label = id === 'notepad' ? t('fileMenu.openInNotepad') : app.label;
+          submenu.append(makeItem(label, 'openApp', icons[id] || '', id));
+        }
+
+        submenu.append(makeItem(t('fileMenu.defaultApp'), 'open', icons.defaultApp));
+        submenu.append(makeItem(t('fileMenu.fileExplorer'), 'reveal', icons.explorer));
+
+        const shellIds = ['terminal', 'gitbash', 'wsl'];
+        for (const id of shellIds) {
+          const app = openWithApps.find(item => item.id === id);
+          if (!app) continue;
+          const label = id === 'terminal' ? t('fileMenu.terminal') : app.label;
+          submenu.append(makeItem(label, 'openApp', icons[id] || '', id));
+        }
+
         const subSep = document.createElement('div');
         subSep.className = 'agy-file-menu-sep';
         submenu.append(subSep);
         submenu.append(makeItem(t('fileMenu.chooseApp'), 'openWith'));
+
+        subWrap.addEventListener('pointerenter', () => requestAnimationFrame(() => positionSubmenu(subWrap, submenu)));
+        subWrap.addEventListener('focusin', () => requestAnimationFrame(() => positionSubmenu(subWrap, submenu)));
 
         subWrap.append(subTrigger, submenu);
         menu.append(subWrap);
@@ -962,7 +1011,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       const top = Math.max(pad, Math.min(y, window.innerHeight - rect.height - pad));
       menu.style.left = left + 'px';
       menu.style.top = top + 'px';
-      if (left + rect.width + 190 > window.innerWidth) {
+      if (left + rect.width + 210 > window.innerWidth) {
         menu.classList.add('agy-submenu-left');
       }
     }

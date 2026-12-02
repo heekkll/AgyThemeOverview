@@ -1646,6 +1646,9 @@
     "fileMenu.copyPath": "경로 복사",
     "fileMenu.copyContent": "파일 내용 복사",
     "fileMenu.revealWin": "파일 탐색기에서 열기",
-    "fileMenu.revealMac": "Finder에서 보기"
+    "fileMenu.revealMac": "Finder에서 보기",
+    "fileMenu.defaultApp": "기본 앱",
+    "fileMenu.fileExplorer": "파일 탐색기",
+    "fileMenu.terminal": "터미널"
   }
 }

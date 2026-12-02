@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import WebSocket from 'ws';
 import {fileURLToPath} from 'node:url';
 import {appDir, installRoot, migratePreferences, preferencesPath} from './deployment.mjs';
-import {executeFileAction, findVsCodeExe} from './file-actions.mjs';
+import {ensureWinFileHelper, executeFileAction, getFileMenuCapabilities} from './file-actions.mjs';
 import {devToolsPortFile, isNodeProcessAlive, isSupportedPlatform, launchAntigravityApp, samePath} from './platform.mjs';
 import {applyRelease, checkRelease} from './updater.mjs';
 import {createSessionUsageReader} from './session-usage.mjs';
@@ -297,7 +297,8 @@ async function readAssets() {
   return cachedAssets;
 }
 
-const hasVsCode = Boolean(findVsCodeExe());
+const fileMenuCapabilities = getFileMenuCapabilities();
+void ensureWinFileHelper().catch(() => {});
 async function bundle() {
   const { css, sidebar, language, settings, catalogSource, version, pluginVersion, options } = await readAssets();
   const source = `(()=>{if (!document.body || !document.querySelector('.agy-shell,.settings-modal-container')) return null;
@@ -305,7 +306,7 @@ async function bundle() {
     const catalogs = ${catalogSource};
     const formatMessage = ${formatMessage};
     const localize = (locale, id, values) => formatMessage(catalogs[locale]?.plugin[id] ?? catalogs.en.plugin[id], values);
-    (${sidebar})(${JSON.stringify(css)}, version, localize, ${JSON.stringify({hasVsCode})});
+    (${sidebar})(${JSON.stringify(css)}, version, localize, ${JSON.stringify(fileMenuCapabilities)});
     (${language})(catalogs, ${JSON.stringify(preference)}, version, (${normalizePreference}), (${settings}), ${JSON.stringify(pluginVersion)}, ${JSON.stringify(options)}, localize, formatMessage);
     return version;})()`;
   return {version, source};

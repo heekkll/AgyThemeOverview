@@ -1646,6 +1646,9 @@
     "fileMenu.copyPath": "複製路徑",
     "fileMenu.copyContent": "複製檔案內容",
     "fileMenu.revealWin": "在檔案總管中顯示",
-    "fileMenu.revealMac": "在 Finder 中顯示"
+    "fileMenu.revealMac": "在 Finder 中顯示",
+    "fileMenu.defaultApp": "預設應用程式",
+    "fileMenu.fileExplorer": "檔案總管",
+    "fileMenu.terminal": "終端機"
   }
 }

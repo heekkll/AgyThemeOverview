@@ -1646,6 +1646,9 @@
     "fileMenu.copyPath": "Copy path",
     "fileMenu.copyContent": "Copy file contents",
     "fileMenu.revealWin": "Reveal in File Explorer",
-    "fileMenu.revealMac": "Reveal in Finder"
+    "fileMenu.revealMac": "Reveal in Finder",
+    "fileMenu.defaultApp": "Default app",
+    "fileMenu.fileExplorer": "File Explorer",
+    "fileMenu.terminal": "Terminal"
   }
 }

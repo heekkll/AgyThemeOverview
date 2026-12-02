@@ -1646,6 +1646,9 @@
     "fileMenu.copyPath": "パスをコピー",
     "fileMenu.copyContent": "ファイルの内容をコピー",
     "fileMenu.revealWin": "エクスプローラーで表示",
-    "fileMenu.revealMac": "Finder で表示"
+    "fileMenu.revealMac": "Finder で表示",
+    "fileMenu.defaultApp": "既定のアプリ",
+    "fileMenu.fileExplorer": "エクスプローラー",
+    "fileMenu.terminal": "ターミナル"
   }
 }

@@ -6,7 +6,8 @@ import { normalizePreference, systemDefaultLocale } from '../preferences.mjs';
 import palettes from '../palettes.json' with {type: 'json'};
 import { patchWorkbenchScript, themeWorkbenchScript } from '../workbench-resource.mjs';
 import { escapeXml, isSupportedNodeVersion, renderHiddenVbs, renderLaunchAgentPlist } from '../install.mjs';
-import { parseFileTarget } from '../file-actions.mjs';
+import { ensureWinFileHelper, getFileMenuCapabilities, parseFileTarget } from '../file-actions.mjs';
+import { runFile } from '../deployment.mjs';
 
 test('first launch uses only the first OS language, with English as the fallback', () => {
   for (const language of ['zh', 'zh-Hans-CN', 'zh-Hans-TW', 'zh-CN', 'yue-Hans']) {
@@ -210,5 +211,17 @@ test('parseFileTarget decodes file URLs, line ranges, and rejects web URLs', () 
     const parsed = parseFileTarget('file:///tmp/demo%20file.md#L12');
     assert.equal(parsed.path, '/tmp/demo file.md');
     assert.equal(parsed.line, 12);
+  }
+});
+
+test('Windows file helper compiles cleanly and reports open-with apps', async () => {
+  const caps = getFileMenuCapabilities();
+  assert.ok(Array.isArray(caps.openWithApps));
+  if (process.platform === 'win32') {
+    const helper = await ensureWinFileHelper();
+    assert.ok(helper, 'win-file-helper.exe should compile via csc.exe');
+    await runFile(helper, ['--self-test'], { windowsHide: true });
+    assert.ok(caps.openWithApps.some(app => app.id === 'notepad'));
+    assert.ok(caps.openWithApps.some(app => app.id === 'terminal'));
   }
 });

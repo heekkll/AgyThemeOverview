@@ -1339,7 +1339,9 @@
   position: absolute;
   top: -5px;
   left: calc(100% + 4px);
-  min-width: 176px;
+  min-width: 196px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   padding: 5px;
   background: var(--agy-popover, light-dark(#ffffff, #262626));
   color: var(--agy-ink, light-dark(#1a1d20, #ffffff));
@@ -1347,9 +1349,21 @@
   border-radius: 12px;
   box-shadow: 0 10px 30px rgb(0 0 0 / 28%);
 }
+.agy-file-submenu::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10px;
+  width: 12px;
+}
 .agy-file-menu.agy-submenu-left .agy-file-submenu {
   left: auto;
   right: calc(100% + 4px);
+}
+.agy-file-menu.agy-submenu-left .agy-file-submenu::before {
+  left: auto;
+  right: -10px;
 }
 .agy-file-menu-subwrap:hover > .agy-file-submenu,
 .agy-file-menu-subwrap:focus-within > .agy-file-submenu {

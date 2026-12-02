@@ -1646,6 +1646,9 @@
     "fileMenu.copyPath": "复制路径",
     "fileMenu.copyContent": "复制文件内容",
     "fileMenu.revealWin": "在资源管理器中打开",
-    "fileMenu.revealMac": "在访达中显示"
+    "fileMenu.revealMac": "在访达中显示",
+    "fileMenu.defaultApp": "默认应用",
+    "fileMenu.fileExplorer": "资源管理器",
+    "fileMenu.terminal": "终端"
   }
 }

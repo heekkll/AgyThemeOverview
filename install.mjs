@@ -496,7 +496,7 @@ async function cmdDoctor() {
   }
 
   const requiredFiles = [
-    'deployment.mjs', 'file-actions.mjs', 'platform.mjs', 'supervisor.mjs', 'updater.mjs', 'theme.mjs', 'reopen.mjs',
+    'deployment.mjs', 'file-actions.mjs', 'win-file-helper.cs', 'platform.mjs', 'supervisor.mjs', 'updater.mjs', 'theme.mjs', 'reopen.mjs',
     'workbench-resource.mjs', 'sidebar.css', 'planning-orb.png', 'sidebar.js', 'language.js',
     'settings.js', 'preferences.mjs', 'palettes.json', 'i18n.mjs',
     ...(isWindows ? ['audio-meter.cs'] : []),

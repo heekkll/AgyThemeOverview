@@ -84,7 +84,7 @@ export async function stageAndReplace(root, version, populate) {
     const pkg = JSON.parse(await readFile(join(next, 'package.json'), 'utf8'));
     if (pkg.name !== 'agy-theme-pure' || pkg.version !== version) throw pluginError('update.error.versionMismatch');
     if (Array.isArray(pkg.os) && !pkg.os.includes(process.platform)) throw pluginError('update.error.unsupportedPlatform');
-    for (const name of ['install.mjs', 'theme.mjs', 'platform.mjs', 'file-actions.mjs', 'supervisor.mjs', 'sidebar.js', 'sidebar.css', 'planning-orb.png', 'settings.js', 'language.js', 'i18n.mjs', 'en.json', 'zh-CN.json', 'zh-TW.json', 'ja.json', 'ko.json', 'node_modules/ws/package.json']) {
+    for (const name of ['install.mjs', 'theme.mjs', 'platform.mjs', 'file-actions.mjs', 'win-file-helper.cs', 'supervisor.mjs', 'sidebar.js', 'sidebar.css', 'planning-orb.png', 'settings.js', 'language.js', 'i18n.mjs', 'en.json', 'zh-CN.json', 'zh-TW.json', 'ja.json', 'ko.json', 'node_modules/ws/package.json']) {
       if (!(await stat(join(next, name))).isFile()) throw pluginError('update.error.missingFile', {name});
     }
     // Load the runtime imports and verify the entry point before replacing anything.
