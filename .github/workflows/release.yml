@@ -11,7 +11,7 @@ jobs:
   release:
     # Moving an existing tag must not republish its release.
     if: github.event.created && !github.event.deleted
-    runs-on: macos-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,11 +21,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Package and publish the tagged version
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./package.json').version")
+          version=$(node -p "require('./package.json').version" | tr -d '\r')
           test "$GITHUB_REF_NAME" = "v$version"
-          node audio-meter.mjs --build
           npm pack --ignore-scripts
           gh release create "$GITHUB_REF_NAME" "agy-theme-pure-$version.tgz" --verify-tag --generate-notes
