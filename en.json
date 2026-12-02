@@ -1574,7 +1574,7 @@
     "settings.colorScheme": "Color scheme",
     "settings.composerGlow": "Input box animation",
     "settings.contextUsage": "Show context usage",
-    "settings.sidebarGeminiQuota": "Show remaining Gemini quota in sidebar",
+    "settings.sidebarGeminiQuota": "Show quota usage in sidebar",
     "settings.audioVisualizer": "Audio visualizer",
     "audio.unsupported": "Requires macOS 14.2+ or Windows 10+.",
     "audio.unavailable": "System audio is unavailable. Check audio device or permissions, then toggle this setting to retry.",
@@ -1649,6 +1649,15 @@
     "fileMenu.revealMac": "Reveal in Finder",
     "fileMenu.defaultApp": "Default app",
     "fileMenu.fileExplorer": "File Explorer",
-    "fileMenu.terminal": "Terminal"
+    "fileMenu.terminal": "Terminal",
+    "sidebar.showMore": "Show more",
+    "sidebar.showLess": "Show less",
+    "settings.autoCheckUpdates": "Automatically check for updates",
+    "update.noNotes": "No release notes were provided.",
+    "settings.menuLabel": "Pure Theme Settings",
+    "audio.windowsStarting": "Starting the audio visualizer…",
+    "audio.windowsUnavailable": "Check the default output device, then turn the visualizer off and on again.",
+    "audio.windowsBuildError": "Could not compile the audio helper. Check the Windows .NET Framework installation.",
+    "account.themeSettings": "Theme settings"
   }
 }

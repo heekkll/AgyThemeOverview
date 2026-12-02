@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {appDir, installRoot, migratePreferences, preferencesPath} from './deployment.mjs';
 import {ensureWinFileHelper, executeFileAction, getFileMenuCapabilities} from './file-actions.mjs';
 import {devToolsPortFile, isNodeProcessAlive, isSupportedPlatform, launchAntigravityApp, samePath} from './platform.mjs';
-import {applyRelease, checkRelease} from './updater.mjs';
+import {applyRelease, automaticUpdateChecks, checkRelease} from './updater.mjs';
 import {createSessionUsageReader} from './session-usage.mjs';
 import {createAudioMeter} from './audio-meter.mjs';
 import { normalizePreference, systemDefaultLocale } from './preferences.mjs';
@@ -50,22 +50,40 @@ function setUpdate(status, fields = {}) {
   updateState = {status, revision: updateState.revision + 1, managed, ...fields};
 }
 
-async function handleUpdate(action) {
-  if (['checking', 'installing', 'restarting'].includes(updateState.status) || stopping) return;
+let checking = false;
+let manualCheck = false;
+const scheduleUpdates = automaticUpdateChecks(() => { void handleUpdate('check', true); });
+async function handleUpdate(action, automatic = false) {
+  if (['installing', 'restarting'].includes(updateState.status) || stopping) return;
   try {
     if (action === 'check') {
-      candidate = undefined;
-      setUpdate('checking');
-      const {pluginVersion} = await readAssets();
-      const result = await checkRelease(pluginVersion);
-      candidate = result.status === 'available' ? result : undefined;
-      setUpdate(result.status, {version: result.version, notes: result.notes});
+      if (!automatic) {
+        manualCheck = true;
+        setUpdate('checking');
+      }
+      if (checking) return;
+      checking = true;
+      try {
+        const {pluginVersion} = await readAssets();
+        const result = await checkRelease(pluginVersion);
+        if (stopping || ['installing', 'restarting'].includes(updateState.status)) return;
+        if (!manualCheck && !preference.autoCheckUpdates) return;
+        candidate = result.status === 'available' ? result : undefined;
+        const status = manualCheck || candidate ? result.status : 'idle';
+        setUpdate(status, {version: result.version, notes: result.notes});
+      } catch (error) {
+        // A transient background failure must not discard an already verified release.
+        if (manualCheck) throw error;
+      } finally {
+        checking = false;
+        manualCheck = false;
+      }
     } else if (managed && candidate && action === 'apply:' + candidate.version) {
       const {version} = candidate;
       setUpdate('installing', {version});
       await applyRelease(installRoot, candidate);
       setUpdate('restarting', {version});
-      // KeepAlive starts the updated entry point after this runner releases its lock.
+      // KeepAlive / supervisor starts the updated entry point after this runner releases its lock.
       stop();
     }
   } catch (error) {
@@ -118,7 +136,7 @@ async function renderer(page) {
         (msg.method === 'Runtime.executionContextDestroyed' && event.executionContextId === mainContext))
       mainContext = undefined;
     if (msg.method === 'Runtime.bindingCalled' && event.executionContextId === mainContext &&
-        event.name === '__agyPureSaveLanguage' && event.payload.length < 256) {
+        event.name === '__agyPureSaveLanguage' && event.payload.length < 512) {
       try {
         remember(JSON.parse(event.payload)).catch(error => report('插件偏好暂未写入：' + error.message));
       } catch { /* ignore non-preference payloads */ }
@@ -257,6 +275,7 @@ function remember(value) {
     await writeFile(temp, JSON.stringify(saved), {mode: 0o600});
     await rename(temp, preferenceFile);
     preference = saved;
+    if (!stopping) scheduleUpdates(saved.autoCheckUpdates);
   });
   saving = write.catch(() => {});
   return write;
@@ -315,7 +334,7 @@ async function bundle() {
 const reopenGuard = managed
   ? createReopenGuard(preferenceDir, { onReopened: () => { launchedHere = true; } })
   : null;
-function stop() { stopping = true; reopenGuard?.stop(); }
+function stop() { stopping = true; scheduleUpdates(false); reopenGuard?.stop(); }
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 process.on('message', message => {
@@ -341,6 +360,7 @@ function report(message) {
   status = message;
 }
 try {
+  scheduleUpdates(preference.autoCheckUpdates);
   while (!stopping) {
     try {
       const targets = await pages().catch(async error => {
@@ -378,7 +398,7 @@ try {
         if (state.version !== source.version || !state.sidebarReady) {
           if (!await session.evaluate(source.source)) continue;
         } else if (state.preference?.time < preference.time || (state.preference?.time === preference.time &&
-          ['locale', 'palette', 'smoothing', 'composerGlow', 'showContextUsage', 'showGeminiQuota', 'audioVisualizer'].some(key => state.preference[key] !== preference[key]))) {
+          ['locale', 'palette', 'smoothing', 'composerGlow', 'showContextUsage', 'showGeminiQuota', 'audioVisualizer', 'autoCheckUpdates'].some(key => state.preference[key] !== preference[key]))) {
           await session.evaluate(`globalThis.__agyPureLanguage.sync(${JSON.stringify(preference)})`);
         }
         if (state.updateRevision !== updateState.revision || state.version !== source.version || !state.sidebarReady) {
@@ -407,6 +427,8 @@ try {
     if (!stopping) await delay(1000);
   }
 } finally {
+  reopenGuard?.stop();
+  scheduleUpdates(false);
   audioMeter.sync(false, false);
   await Promise.allSettled([...sessions.values()].map(async session => {
     try { await session.evaluate('globalThis.__agyPureLanguage?.remove(); globalThis.__agyPureSidebar?.remove()'); }

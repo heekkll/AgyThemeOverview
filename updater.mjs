@@ -18,6 +18,21 @@ function newer(version, current) {
   return false;
 }
 
+// One schedule per loader, shared by every workbench window.
+export function automaticUpdateChecks(check) {
+  let timer;
+  return function enable(enabled) {
+    if (enabled === Boolean(timer)) return;
+    if (enabled) {
+      timer = setInterval(check, 60 * 60 * 1000);
+      check();
+    } else {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  };
+}
+
 export async function checkRelease(current, request = fetch) {
   const response = await request('https://api.github.com/repos/' + repo + '/releases/latest', {
     headers: {Accept: 'application/vnd.github+json'}, signal: AbortSignal.timeout(15000)

@@ -1574,7 +1574,7 @@
     "settings.colorScheme": "配色方案",
     "settings.composerGlow": "輸入框動效",
     "settings.contextUsage": "顯示上下文使用情況",
-    "settings.sidebarGeminiQuota": "在側邊欄顯示 Gemini 剩餘額度",
+    "settings.sidebarGeminiQuota": "在側邊欄顯示額度用量",
     "settings.audioVisualizer": "音訊視覺化",
     "audio.unsupported": "需要 macOS 14.2+ 或 Windows 10+ 系統。",
     "audio.unavailable": "系統音訊不可用。請檢查音訊裝置或錄製權限，然後關閉並重新開啟此項。",
@@ -1649,6 +1649,15 @@
     "fileMenu.revealMac": "在 Finder 中顯示",
     "fileMenu.defaultApp": "預設應用程式",
     "fileMenu.fileExplorer": "檔案總管",
-    "fileMenu.terminal": "終端機"
+    "fileMenu.terminal": "終端機",
+    "sidebar.showMore": "展開顯示",
+    "sidebar.showLess": "收合",
+    "settings.autoCheckUpdates": "自動檢查更新",
+    "update.noNotes": "此版本未提供更新說明。",
+    "settings.menuLabel": "Pure 主題設定",
+    "audio.windowsStarting": "正在啟動音訊視覺化…",
+    "audio.windowsUnavailable": "請檢查預設音訊輸出裝置，再關閉並重新開啟此項。",
+    "audio.windowsBuildError": "無法編譯音訊元件，請檢查 Windows 的 .NET Framework 安裝。",
+    "account.themeSettings": "主題設定"
   }
 }

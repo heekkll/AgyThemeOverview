@@ -1574,7 +1574,7 @@
     "settings.colorScheme": "색상 테마",
     "settings.composerGlow": "입력창 애니메이션",
     "settings.contextUsage": "컨텍스트 사용량 표시",
-    "settings.sidebarGeminiQuota": "사이드바에 Gemini 잔여 할당량 표시",
+    "settings.sidebarGeminiQuota": "사이드바에 할당량 사용 현황 표시",
     "settings.audioVisualizer": "오디오 시각화",
     "audio.unsupported": "macOS 14.2 이상 또는 Windows 10 이상이 필요합니다.",
     "audio.unavailable": "시스템 오디오를 사용할 수 없습니다. 오디오 장치 또는 권한을 확인한 뒤 이 설정을 껐다가 다시 켜세요.",
@@ -1649,6 +1649,15 @@
     "fileMenu.revealMac": "Finder에서 보기",
     "fileMenu.defaultApp": "기본 앱",
     "fileMenu.fileExplorer": "파일 탐색기",
-    "fileMenu.terminal": "터미널"
+    "fileMenu.terminal": "터미널",
+    "sidebar.showMore": "더 보기",
+    "sidebar.showLess": "접기",
+    "settings.autoCheckUpdates": "자동으로 업데이트 확인",
+    "update.noNotes": "이 버전에는 릴리스 노트가 없습니다.",
+    "settings.menuLabel": "Pure 테마 설정",
+    "audio.windowsStarting": "오디오 시각화를 시작하는 중…",
+    "audio.windowsUnavailable": "기본 출력 장치를 확인한 뒤 이 설정을 껐다가 다시 켜세요.",
+    "audio.windowsBuildError": "오디오 구성 요소를 컴파일할 수 없습니다. Windows의 .NET Framework 설치를 확인하세요.",
+    "account.themeSettings": "테마 설정"
   }
 }

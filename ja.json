@@ -1574,7 +1574,7 @@
     "settings.colorScheme": "配色テーマ",
     "settings.composerGlow": "入力欄のアニメーション",
     "settings.contextUsage": "コンテキスト使用量を表示",
-    "settings.sidebarGeminiQuota": "サイドバーに Gemini の残り利用枠を表示",
+    "settings.sidebarGeminiQuota": "サイドバーに利用枠の使用状況を表示",
     "settings.audioVisualizer": "オーディオビジュアライザー",
     "audio.unsupported": "macOS 14.2 以降または Windows 10 以降が必要です。",
     "audio.unavailable": "システムオーディオを利用できません。オーディオデバイスや権限を確認し、この設定を一度オフにしてからオンにしてください。",
@@ -1649,6 +1649,15 @@
     "fileMenu.revealMac": "Finder で表示",
     "fileMenu.defaultApp": "既定のアプリ",
     "fileMenu.fileExplorer": "エクスプローラー",
-    "fileMenu.terminal": "ターミナル"
+    "fileMenu.terminal": "ターミナル",
+    "sidebar.showMore": "もっと見る",
+    "sidebar.showLess": "折りたたむ",
+    "settings.autoCheckUpdates": "更新を自動確認",
+    "update.noNotes": "このバージョンのリリースノートはありません。",
+    "settings.menuLabel": "Pure テーマ設定",
+    "audio.windowsStarting": "オーディオビジュアライザーを起動中…",
+    "audio.windowsUnavailable": "既定の出力デバイスを確認し、この設定をオフにしてから再度オンにしてください。",
+    "audio.windowsBuildError": "音声コンポーネントをコンパイルできません。Windows の .NET Framework を確認してください。",
+    "account.themeSettings": "テーマ設定"
   }
 }

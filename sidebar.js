@@ -2,7 +2,7 @@
 function mountSidebar(css, version, localize, capabilities = {}) {
   const navSelector = '[data-testid="sidebar-split"] [role="navigation"]';
   const nav = document.querySelector(navSelector);
-  if (!nav?.closest('.agy-shell') && !document.querySelector('.settings-modal-container')) return null;
+  if (!document.querySelector('.agy-shell,.settings-modal-container')) return null;
   const previous = globalThis.__agyPureSidebar;
   if (previous?.version === version && previous.nav === nav) return version;
   previous?.remove();
@@ -13,7 +13,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
   style.id = 'agy-pure-sidebar-style';
   style.textContent = css;
   document.head.append(style);
-  root.setAttribute('data-agy-pure-sidebar', '');
+  root.setAttribute('data-agy-pure-sidebar', /^Win/.test(navigator.platform) ? 'windows' : '');
   if (!nav) {
     globalThis.__agyPureSidebar = {nav, version, remove() {
       style.remove();
@@ -227,8 +227,20 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         <span class="agy-account-name"></span>
         <span class="agy-account-email" data-agy-account-identity></span>
       </div>
-    </div><button type="button" class="agy-account-settings" autofocus><span></span></button>`;
-    const settings = panel.querySelector('.agy-account-settings');
+    </div>
+    <button type="button" class="agy-account-settings" data-action="theme-settings" autofocus>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.2 13.1 18.7 3a1.6 1.6 0 0 1 2.4 2.1l-7.9 10.7z"/>
+        <path d="M10.2 13.1c-2.5-.7-4.5.8-4.6 3.2-.1 1.6-.9 2.6-2.4 3.1 2.1 1.3 5.1 1.6 7.4.2 1.6-1 2.5-2.4 2.6-3.8"/>
+      </svg><span></span>
+    </button>
+    <button type="button" class="agy-account-settings" data-action="settings"><span></span></button>`;
+    const themeSettings = panel.querySelector('[data-action="theme-settings"]');
+    themeSettings.addEventListener('click', () => {
+      panel.hidePopover();
+      window.__agyPureLanguage?.openThemeSettings(nativeSettings());
+    });
+    const settings = panel.querySelector('[data-action="settings"]');
     const gear = nativeSettings().querySelector('svg')?.cloneNode(true);
     if (gear) settings.prepend(gear);
     settings.addEventListener('click', () => {
@@ -242,6 +254,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     const name = panel.querySelector('.agy-account-name');
     const email = panel.querySelector('.agy-account-email');
     const settingsLabel = settings.querySelector('span');
+    const themeSettingsLabel = themeSettings.querySelector('span');
     let previousName, previousEmail, previousPhoto, previousLocale;
     function renderAccount() {
       const user = store.getState().userStatus;
@@ -254,6 +267,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       button.setAttribute('aria-label', button.title);
       panel.setAttribute('aria-label', button.title);
       settingsLabel.textContent = t('account.settings');
+      themeSettingsLabel.textContent = t('account.themeSettings');
       previousName = label;
       previousEmail = address;
       previousPhoto = photo;
@@ -811,13 +825,20 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       Array.from(document.querySelectorAll(railSelector)).some(rail => rail.getClientRects().length && rail.querySelector('li > button'));
   }
   function audioFrame(bands) {
-    const peak = bands ? Math.max(...bands) : 0;
     for (const rail of document.querySelectorAll(railSelector)) {
-      for (let i = 0; i < 8; i++) {
-        const property = '--agy-audio-' + i;
-        if (!peak) rail.style.removeProperty(property);
-        else rail.style.setProperty(property, ((bands[i] * .82 + peak * .18) * .18).toFixed(1) + 'px');
-      }
+      const ticks = rail.querySelectorAll('li > button > span[aria-hidden]');
+      ticks.forEach((tick, index) => {
+        if (!bands) {
+          tick.style.removeProperty('--agy-audio-level');
+          return;
+        }
+        // Each tick represents its own interval of the low-to-high spectrum.
+        const start = Math.floor(index * bands.length / ticks.length);
+        const end = Math.ceil((index + 1) * bands.length / ticks.length);
+        let level = 0;
+        for (let band = start; band < end; band++) level = Math.max(level, bands[band]);
+        tick.style.setProperty('--agy-audio-level', String(level / 100));
+      });
     }
   }
   const fileContextMenu = installFileContextMenu();

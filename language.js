@@ -83,6 +83,89 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   const durationText = duration => duration.replace(/(\d+)([hms])/g, (_, count, unit) =>
     t('{count}' + unit, {count}));
   const toolSummary = '[data-testid=tool-group-collapsible],[data-testid=ephemeral-tool-status],[data-testid=agent-loading]';
+  const toolLabel = `:is(${toolSummary}, [data-testid=idle-status-text]) > .animate-shimmer-text,
+    [data-testid=worked-for-collapsible] > [data-agy-live-summary]`;
+  const pendingLabels = new Set();
+  const toolRows = new Map();
+  // Remember the last rendered width, including intermediate frames during a transition.
+  const labelWidths = new WeakMap();
+  const labelSizes = new ResizeObserver(entries => {
+    for (const entry of entries) labelWidths.set(entry.target, entry.borderBoxSize[0].inlineSize);
+  });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let labelFrame = 0;
+
+  function queueLabel(label) {
+    pendingLabels.add(label);
+    if (!labelFrame) labelFrame = requestAnimationFrame(() => refreshLabels(true));
+  }
+
+  // Read after React and the language observer have both finished updating this frame.
+  function refreshLabels(animate) {
+    cancelAnimationFrame(labelFrame);
+    labelFrame = 0;
+    const replaced = new Map();
+    const updatedRows = new Set([...pendingLabels].map(label => label.parentElement));
+    for (const [row, state] of toolRows) {
+      // A new caption can replace the old span inside the same native button.
+      if (row.isConnected && (updatedRows.has(row) || state.label.matches(toolLabel) && state.label.isConnected)) continue;
+      if (!row.isConnected) replaced.set(state.parent, state);
+      labelSizes.unobserve(state.label);
+      state.stop?.();
+      toolRows.delete(row);
+    }
+    for (const label of pendingLabels) {
+      if (!label.isConnected || !label.matches(toolLabel)) continue;
+      const row = label.parentElement;
+      const last = toolRows.get(row) ?? replaced.get(row.parentElement);
+      const text = label.textContent.trim();
+      if (last?.label === label && last.text === text) continue;
+      const fromWidth = last && labelWidths.get(last.label);
+      if (last && last.label !== label) labelSizes.unobserve(last.label);
+      last?.stop?.();
+      if (label.nextElementSibling) labelSizes.observe(label, {box: 'border-box'});
+      const state = {label, text, parent: row.parentElement};
+      toolRows.set(row, state);
+      if (!animate || !text || text === last?.text || reducedMotion.matches) continue;
+      const toWidth = label.getBoundingClientRect().width;
+      if (!toWidth) continue;
+
+      // Let flex layout carry the elapsed time and chevron together as the caption changes size.
+      let resize;
+      if (fromWidth > 0 && label.nextElementSibling && Math.abs(toWidth - fromWidth) >= 1) {
+        resize = label.animate([{width: fromWidth + 'px'}, {width: toWidth + 'px'}],
+          {duration: 480, easing: 'cubic-bezier(.25,.7,.25,1)'});
+      }
+      // In the recording, each glyph first appears faint, then a softer trailing edge fills it in.
+      // Both gradients turn transparent halfway across a double-width image, plus their feather.
+      // Use the final caption width so resizing the timer's flex sibling cannot speed up the sweep.
+      const maskImage = 'linear-gradient(to right, #0005 50%, transparent 51.5%), ' +
+        'linear-gradient(to right, black 50%, transparent 60.5%)';
+      const revealFrame = (leadingEdge, trailingEdge) => ({
+        maskImage, maskSize: (2 * toWidth) + 'px 100%', maskRepeat: 'no-repeat',
+        maskPosition: [leadingEdge, trailingEdge].map(edge => (edge - 1) * toWidth + 'px center').join(', ')
+      });
+      const reveal = label.animate([revealFrame(-0.10, -0.43), revealFrame(1.18, 1)],
+        {duration: 560, easing: 'linear'});
+      let fade;
+      if (last?.text) {
+        const left = label.getBoundingClientRect().left - row.getBoundingClientRect().left;
+        row.style.setProperty('--agy-tool-label-left', left + 'px');
+        row.dataset.agyPreviousToolLabel = last.text;
+        fade = row.animate([{opacity: 1}, {opacity: 0}], {
+          pseudoElement: '::after', duration: 135, easing: 'cubic-bezier(.33,.67,.67,1)', fill: 'forwards'
+        });
+      }
+      function clearFade() {
+        fade?.cancel();
+        delete row.dataset.agyPreviousToolLabel;
+        row.style.removeProperty('--agy-tool-label-left');
+      }
+      if (fade) fade.onfinish = clearFade;
+      state.stop = () => { resize?.cancel(); reveal.cancel(); clearFade(); };
+    }
+    pendingLabels.clear();
+  }
   const approvalPanel = '[data-testid=inline-permission-card],.no-focus-agent-input:has([data-testid=permission-title])';
   const rawData = '[data-testid=permission-trigger-command] .font-mono,[data-testid=permission-app-header],[data-testid=permission-download-details] dd,[data-testid=subagent-permission-source] .truncate';
   // Keep dynamic entries (e.g. user-named projects in a submenu) verbatim.
@@ -629,8 +712,15 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
       if (attr) node.setAttribute(attr, value); else node.data = value;
     }
     if (entry) original.get(node).delete(attr);
-    if (current === 'en') return;
-    const fragment = attr ? undefined : projectDeletionRow(node, el) ?? deleteDialogText(node, el);
+    if (!current) return;
+    let sidebarLabel;
+    if (!attr && el.matches('[data-testid="sidebar-split"] [role=navigation] button') && !el.closest(dynamic)) {
+      const source = value.trim();
+      if (/^(?:See all \(\d+\)|Show \d+ More)$/.test(source)) sidebarLabel = localize(current, 'sidebar.showMore');
+      if (source === 'See less' || source === 'Show Less') sidebarLabel = localize(current, 'sidebar.showLess');
+    }
+    if (current === 'en' && sidebarLabel === undefined) return;
+    const fragment = sidebarLabel ?? (attr ? undefined : projectDeletionRow(node, el) ?? deleteDialogText(node, el));
     if (fragment === undefined && !value.trim()) return;
     const result = fragment ?? translation(el, value, attr, node);
     if (result === undefined) return;
@@ -665,13 +755,14 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   }
 
   function localizePickerDescription(el) {
-    const command = current !== 'en' && systemCommandOption(el);
+    const command = current && current !== 'en' && systemCommandOption(el);
     const entry = command && dictionary.systemCommandDescriptions[command.name];
     if (entry && Object.hasOwn(entry, command.source)) el.dataset.agyCommandDescription = entry[command.source];
     else el.removeAttribute('data-agy-command-description');
   }
 
   function element(el) {
+    if (el.matches(toolLabel)) queueLabel(el);
     if (el.matches(pickerDescription)) localizePickerDescription(el);
     const label = el.getAttribute('aria-label');
     if ((label === 'Go Back' || label === 'Go Forward') && !el.hasAttribute('data-agy-history'))
@@ -736,6 +827,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     if (event.key === key && event.newValue) { try { sync(JSON.parse(event.newValue)); } catch {} }
   };
   sync(pref);
+  refreshLabels(false);
   const observer = new MutationObserver(records => {
     const added = new Set();
     let checkSettings = false;
@@ -743,6 +835,8 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
       if ((record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest('[data-agy-plugin-settings]')) continue;
       if (record.type === 'attributes') { element(record.target); continue; }
       const targetElement = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      const label = targetElement?.closest(toolLabel);
+      if (label) queueLabel(label);
       const optionDescription = targetElement?.closest(pickerDescription);
       if (optionDescription) { localizePickerDescription(optionDescription); continue; }
       if (record.type === 'characterData') { field(record.target); continue; }
@@ -761,20 +855,26 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
       }
     }
     for (const node of added) if (!added.has(node.parentNode)) visit(node);
+    if (!labelFrame && [...toolRows.values()].some(state => !state.label.isConnected)) refreshLabels(false);
     if (checkSettings) settingsUI.mount();
   });
   observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:attributes});
   window.addEventListener('storage', onStorage);
   window.__agyPureLanguage = {
+    openThemeSettings: settingsUI.open,
     setAudioStatus: settingsUI.setAudioStatus, setUpdateState: settingsUI.setUpdateState, get updateRevision() { return settingsUI.revision; },
     version, menuLabel, get preference() { return pref; }, sync,
     get paletteCanvas() { return palettes[pref.palette].canvas; },
     remove() {
       observer.disconnect();
+      labelSizes.disconnect();
       window.removeEventListener('storage', onStorage);
-      current = 'en';
+      current = '';
       visit(document.body);
+      cancelAnimationFrame(labelFrame);
+      for (const state of toolRows.values()) state.stop?.();
       settingsUI.remove();
+      document.documentElement.removeAttribute('data-agy-update-available');
       delete document.documentElement.dataset.agyPalette;
       delete document.documentElement.dataset.agyFontSmoothing;
       document.documentElement.removeAttribute('data-agy-composer-glow');

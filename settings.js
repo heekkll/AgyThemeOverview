@@ -2,6 +2,7 @@
 function createSettings(pluginVersion, palettes, getPreference, save, localize) {
   const t = (id, values) => localize(getPreference().locale, id, values);
   let view;
+  let openOnMount = false;
   let audioStatus = 'idle';
   let release = {status: 'idle', revision: -1};
   const pendingKey = 'agy-pure:pending-update';
@@ -14,8 +15,8 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
   function updateRelease() {
     const {status, version, notes, detail, managed} = release;
     const busy = ['checking', 'installing', 'restarting'].includes(status);
-    const apply = status === 'available' && managed;
-    view.action.disabled = busy || release.revision < 0;
+    const apply = status === 'available';
+    view.action.disabled = busy || release.revision < 0 || (apply && !managed);
     view.action.textContent = apply ? t('update.install') : t('update.check');
     const messages = {
       idle: justUpdated ? t('update.complete') : '',
@@ -29,20 +30,35 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
       error: t('update.failed') + (release.errorId ? t(release.errorId, release.errorValues) : detail || '')
     };
     view.status.textContent = messages[status] || '';
-    view.notes.hidden = !notes;
+    view.notes.hidden = !apply;
     view.notes.querySelector('summary').textContent = t('update.notes');
-    view.notes.querySelector('div').textContent = notes || '';
+    view.notes.querySelector('div').textContent = notes || t('update.noNotes');
   }
 
-  function show(active) {
+  function show(active, fromAccount = false) {
     view.content.toggleAttribute('data-agy-settings-active', active);
     view.sidebar.toggleAttribute('data-agy-settings-active', active);
     view.page.hidden = !active;
     if (active) {
       view.button.setAttribute('aria-current', 'page');
-      view.page.querySelector('h2').focus({preventScroll: true});
+      if (release.status === 'available') view.notes.open = true;
+      if (fromAccount && release.status === 'available') {
+        view.status.focus({preventScroll: true});
+        view.action.scrollIntoView({block: 'center'});
+      } else {
+        view.page.querySelector('h2').focus({preventScroll: true});
+      }
     } else {
       view.button.removeAttribute('aria-current');
+    }
+  }
+
+  function open(nativeButton) {
+    if (view?.page.isConnected) {
+      show(true, true);
+    } else if (nativeButton?.isConnected) {
+      openOnMount = true;
+      nativeButton.click();
     }
   }
 
@@ -59,6 +75,9 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
   function update() {
     if (!view) return;
     const {locale, smoothing, palette, composerGlow, showContextUsage, showGeminiQuota, audioVisualizer} = getPreference();
+    const title = t('settings.menuLabel');
+    view.button.textContent = title;
+    view.page.querySelector('#agy-plugin-settings-heading').textContent = title;
     view.page.querySelector('#agy-plugin-version-label').textContent = t('settings.version');
     view.page.querySelector('[for="agy-interface-language"]').textContent = t('settings.displayLanguage');
     view.page.querySelector('[for="agy-font-smoothing"]').textContent = t('settings.fontSmoothing');
@@ -71,6 +90,8 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     view.page.querySelector('[for="agy-show-gemini-quota"]').textContent = t('settings.sidebarGeminiQuota');
     view.contextUsage.checked = showContextUsage;
     view.geminiQuota.checked = showGeminiQuota;
+    view.autoCheck.checked = getPreference().autoCheckUpdates;
+    view.autoCheck.labels[0].textContent = t('settings.autoCheckUpdates');
     view.audio.checked = audioVisualizer;
     view.audio.labels[0].textContent = t('settings.audioVisualizer');
     const hint = {
@@ -79,6 +100,11 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
       'build-error': t('audio.buildError'),
       starting: t('audio.starting')
     };
+    if (/^Win/.test(navigator.platform)) {
+      hint.starting = t('audio.windowsStarting');
+      hint.unavailable = t('audio.windowsUnavailable');
+      hint['build-error'] = t('audio.windowsBuildError');
+    }
     view.audioHint.textContent = (audioVisualizer && hint[audioStatus]) ||
       t('audio.description');
     for (const option of view.palette.options) option.textContent = palettes[option.value].label[locale];
@@ -100,7 +126,6 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'w-full rounded-lg px-2 py-1 text-left text-secondary-foreground hover:bg-sidebar-muted';
-    button.textContent = 'AGY Theme Pure';
     button.setAttribute('aria-controls', 'agy-plugin-settings-page');
     entry.append(button);
 
@@ -110,7 +135,7 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     page.hidden = true;
     page.setAttribute('aria-labelledby', 'agy-plugin-settings-heading');
     page.innerHTML = `<div class="mx-auto w-full max-w-2xl">
-      <h2 id="agy-plugin-settings-heading" tabindex="-1">AGY Theme Pure</h2>
+      <h2 id="agy-plugin-settings-heading" tabindex="-1"></h2>
       <div class="agy-setting"><label for="agy-interface-language"></label>
         <select id="agy-interface-language">
           <option value="en" lang="en">English</option>
@@ -132,9 +157,13 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
       <div class="agy-setting"><div><label for="agy-audio-visualizer"></label>
         <div id="agy-audio-hint" role="status"></div></div>
         <input id="agy-audio-visualizer" type="checkbox" role="switch" aria-describedby="agy-audio-hint"></div>
+      <div class="agy-setting"><span>GitHub</span>
+        <a href="https://github.com/heekkll/AgyThemeOverview" target="_blank" rel="noopener noreferrer">github.com/heekkll/AgyThemeOverview</a></div>
+      <div class="agy-setting"><label for="agy-auto-check-updates"></label>
+        <input id="agy-auto-check-updates" type="checkbox" role="switch"></div>
       <div class="agy-setting"><span id="agy-plugin-version-label"></span>
         <div class="agy-update-actions"><span id="agy-plugin-version"></span><button type="button" id="agy-update-action"></button></div></div>
-      <div role="status" class="agy-update-status"></div>
+      <div role="status" tabindex="-1" class="agy-update-status"></div>
       <details class="agy-update-notes" hidden><summary></summary><div></div></details>
     </div>`;
     page.querySelector('#agy-plugin-version').textContent = 'v' + pluginVersion;
@@ -146,6 +175,7 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
       #agy-plugin-settings-page { box-sizing: border-box; height: 100%; width: 100%; overflow: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
       #agy-plugin-settings-heading { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 600; outline: none; }
       .agy-setting { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; border-bottom: 1px solid var(--border); }
+      .agy-setting a { color: var(--link, currentColor); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .15em; }
       #agy-audio-hint { font-size: .85em; color: var(--muted-foreground); margin: .2rem 0 .4rem; }
       .agy-update-actions { display: flex; align-items: center; gap: .75rem; }
       .agy-update-actions button { padding: .3rem .65rem; border: 1px solid var(--border); border-radius: .5rem; cursor: pointer; }
@@ -173,11 +203,14 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
       release = {...release, status: apply ? 'installing' : 'checking'};
       updateRelease();
     });
+    const autoCheck = page.querySelector('#agy-auto-check-updates');
+    autoCheck.addEventListener('change', () => save({autoCheckUpdates: autoCheck.checked}));
     const audio = page.querySelector('#agy-audio-visualizer');
     const audioHint = page.querySelector('#agy-audio-hint');
     audio.addEventListener('change', () => save({audioVisualizer: audio.checked}));
     const language = page.querySelector('#agy-interface-language');
     const smoothing = page.querySelector('#agy-font-smoothing');
+    if (/^Win/.test(navigator.platform)) smoothing.closest('.agy-setting').style.display = 'none';
     const palette = page.querySelector('#agy-color-palette');
     for (const id of Object.keys(palettes)) palette.add(new Option(palettes[id].label.en, id));
     const glow = page.querySelector('#agy-composer-glow');
@@ -192,17 +225,21 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     const onNavigate = event => {
       if (!page.hidden && !entry.contains(event.target) && event.target.closest('button, a, input')) show(false);
     };
-    view = {sidebar, content, entry, button, page, style, language, smoothing, palette, glow, contextUsage, geminiQuota, audio, audioHint, action, status, notes, onNavigate};
+    view = {sidebar, content, entry, button, page, style, language, smoothing, palette, glow, contextUsage, geminiQuota, audio, audioHint, autoCheck, action, status, notes, onNavigate};
     button.addEventListener('click', () => show(true));
     sidebar.addEventListener('click', onNavigate, true);
     document.head.append(style);
     anchor.parentElement.append(entry);
     content.append(page);
     update();
-    if (justUpdated) show(true);
+    if (openOnMount || justUpdated) show(true, openOnMount);
+    openOnMount = false;
   }
   function setUpdateState(state) {
+    const newVersion = state.status === 'available' && (release.status !== 'available' || release.version !== state.version);
     release = state;
+    document.documentElement.toggleAttribute('data-agy-update-available', state.status === 'available');
+    if (view && newVersion) view.notes.open = true;
     if (state.status === 'error') {
       try { sessionStorage.removeItem(pendingKey); } catch {}
     }
@@ -213,5 +250,5 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     audioStatus = value;
     update();
   }
-  return {mount, update, remove, setUpdateState, setAudioStatus, get revision() { return release.revision; }, detached: () => view && (!view.entry.isConnected || !view.page.isConnected)};
+  return {mount, open, update, remove, setUpdateState, setAudioStatus, get revision() { return release.revision; }, detached: () => view && (!view.entry.isConnected || !view.page.isConnected)};
 }

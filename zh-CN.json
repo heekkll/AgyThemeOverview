@@ -1574,7 +1574,7 @@
     "settings.colorScheme": "配色方案",
     "settings.composerGlow": "输入框动效",
     "settings.contextUsage": "显示上下文使用情况",
-    "settings.sidebarGeminiQuota": "侧边显示 Gemini 剩余额度",
+    "settings.sidebarGeminiQuota": "侧边显示额度用量",
     "settings.audioVisualizer": "音频可视化",
     "audio.unsupported": "需要 macOS 14.2+ 或 Windows 10+ 系统。",
     "audio.unavailable": "系统音频不可用。请检查音频设备或录制权限，然后关闭并重新开启此项。",
@@ -1649,6 +1649,15 @@
     "fileMenu.revealMac": "在访达中显示",
     "fileMenu.defaultApp": "默认应用",
     "fileMenu.fileExplorer": "资源管理器",
-    "fileMenu.terminal": "终端"
+    "fileMenu.terminal": "终端",
+    "sidebar.showMore": "展开显示",
+    "sidebar.showLess": "收起",
+    "settings.autoCheckUpdates": "自动检查更新",
+    "update.noNotes": "此版本未提供更新说明。",
+    "settings.menuLabel": "Pure 主题设置",
+    "audio.windowsStarting": "正在启动音频可视化…",
+    "audio.windowsUnavailable": "请检查默认声音输出设备，再关闭并重新开启此项。",
+    "audio.windowsBuildError": "无法编译音频组件，请检查 Windows 的 .NET Framework 安装。",
+    "account.themeSettings": "主题设置"
   }
 }

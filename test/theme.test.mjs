@@ -30,16 +30,18 @@ test('first launch uses only the first OS language, with English as the fallback
 
 test('legacy preferences keep the language and use the current appearance defaults', () => {
   assert.deepEqual(normalizePreference({locale: 'en', time: 9}), {
-    locale: 'en', palette: 'classic', smoothing: true, composerGlow: true, showContextUsage: true, showGeminiQuota: true, audioVisualizer: false, time: 9
+    locale: 'en', palette: 'classic', smoothing: true, composerGlow: true, showContextUsage: true, showGeminiQuota: true, audioVisualizer: false, autoCheckUpdates: true, time: 9
   });
   assert.equal(normalizePreference({locale: 'zh-TW', time: 9}).locale, 'zh-TW');
-  const classic = {locale: 'zh-CN', palette: 'classic', smoothing: false, composerGlow: false, audioVisualizer: false, time: 10};
+  const classic = {locale: 'zh-CN', palette: 'classic', smoothing: false, composerGlow: false, audioVisualizer: false, autoCheckUpdates: true, time: 10};
   assert.deepEqual(normalizePreference(classic), {...classic, showContextUsage: true, showGeminiQuota: true});
   assert.deepEqual(normalizePreference({...classic, showContextUsage: false}), {...classic, showContextUsage: false, showGeminiQuota: true});
   assert.deepEqual(normalizePreference({...classic, showGeminiQuota: false}), {...classic, showContextUsage: true, showGeminiQuota: false});
   assert.deepEqual(normalizePreference({...classic, showOverviewUsage: false}), normalizePreference(classic));
   assert.equal(normalizePreference({...classic, showGeminiQuota: 'false'}), null);
   assert.equal(normalizePreference({...classic, showContextUsage: 'false'}), null);
+  assert.equal(normalizePreference({...classic, autoCheckUpdates: false}).autoCheckUpdates, false);
+  assert.equal(normalizePreference({...classic, autoCheckUpdates: 'false'}), null);
   assert.equal(normalizePreference({...classic, composerGlow: 'false'}), null);
   assert.equal(normalizePreference({...classic, smoothing: 'false'}), null);
   assert.equal(normalizePreference({...classic, palette: 'unknown'}), null);
