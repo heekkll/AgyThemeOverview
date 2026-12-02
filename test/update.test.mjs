@@ -42,7 +42,7 @@ test('install, verify a bundled release and upgrade in place without losing pref
   const release = await checkRelease('0.0.0', async () => Response.json({tag_name: 'v' + version, assets: [asset]}));
   assert.equal(release.status, 'available');
   const download = async url => {
-    assert.equal(url, 'https://github.com/imhanjie/agy-theme-pure/releases/download/v' + version + '/' + name);
+    assert.equal(url, 'https://github.com/heekkll/AgyThemeOverview/releases/download/v' + version + '/' + name);
     return new Response(bytes);
   };
   await assert.rejects(applyRelease(root, {...release, digest: 'sha256:' + '0'.repeat(64)}, download), /SHA-256/);

@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {readFile, writeFile} from 'node:fs/promises';
 import {runFile, stageAndReplace, withInstallLock} from './deployment.mjs';
 
-const repo = 'imhanjie/agy-theme-pure';
+const repo = 'heekkll/AgyThemeOverview';
 const maxBytes = 16 * 1024 * 1024;
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 

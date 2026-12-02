@@ -200,7 +200,7 @@ test('2.36.0 native menu keeps action IDs and falls back to the original label',
 });
 
 test('parseFileTarget decodes file URLs, line ranges, and rejects web URLs', () => {
-  assert.equal(parseFileTarget('https://github.com/imhanjie/agy-theme-pure'), null);
+  assert.equal(parseFileTarget('https://github.com/heekkll/AgyThemeOverview'), null);
   assert.equal(parseFileTarget(''), null);
   if (process.platform === 'win32') {
     const parsed = parseFileTarget('file:///e:/GeminiProject/%E6%B5%8B%E8%AF%95/palettes.json#L21-L26');

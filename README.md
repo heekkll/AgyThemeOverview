@@ -15,7 +15,7 @@
 - **零外部依赖的会话缓存统计**：优先使用 Node.js 内置 `node:sqlite` 只读查询本地对话 `.db`，无需手动安装 `sqlite3`。
 - **Windows 原生音频可视化**：新增 C# 5 WASAPI Loopback 频谱捕获模块（`audio-meter.cs`），开启音频可视化时通过系统自带 `.NET Framework 4.8` `csc.exe` 自动编译运行，音频仅在本地内存分析。
 - **Windows 顶栏与字体优化**：移除左侧 macOS 红绿灯留白并将侧栏折叠按钮对齐 52px 导航轨；优先使用 `Segoe UI Variable` / `Microsoft YaHei UI` / `Cascadia Mono`。
-- **更新安全保护**：拦截仅支持 macOS 的上游压缩包，避免应用内更新误覆盖 Windows 适配与自定义配色。
+- **独立更新源与一键升级**：内置更新检查已指向本仓库 `heekkll/AgyThemeOverview` 的 GitHub Releases（推送 `vX.Y.Z` 标签即可通过 GitHub Actions 自动打包发布），避免拉取仅支持 macOS 的上游压缩包误覆盖 Windows 定制功能。
 
 ### 2. 真实 Codex 桌面端配色（已调整）
 默认 `Codex`（`classic`）配色已调校为真实 Codex 桌面端风格（同时保留 `Claude Code`、`淡绿`、`雾蓝`、`浅藤紫`、`暖沙` 共 6 套明暗配色）：
@@ -104,6 +104,20 @@ node install.mjs install --launch
 | 运行自动化测试套件 | `npm test` |
 | 卸载后台服务并还原快捷方式 | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs uninstall` |
 | 彻底卸载并清空偏好设置与日志 | `node ~/.gemini/antigravity/agy-theme-pure/app/install.mjs uninstall --purge` |
+
+---
+
+## 发布新版本（支持设置页「检查更新」一键升级）
+
+本仓库已配置 GitHub Actions 自动发布工作流（`.github/workflows/release.yml`），且插件内「检查更新」已指向 `heekkll/AgyThemeOverview`：
+
+1. 同步更新 `package.json` 与 `package-lock.json` 中的 `version`（例如改为 `0.5.6`）并提交到 `main`；
+2. 打上对应的版本标签并推送：
+   ```powershell
+   git tag v0.5.6
+   git push origin main --tags
+   ```
+3. GitHub Actions 会自动运行测试、打包 `agy-theme-pure-0.5.6.tgz` 并创建 GitHub Release；随后在任意电脑的「Pure 主题设置 → 检查更新」即可直接检测并一键升级。
 
 ---
 

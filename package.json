@@ -7,11 +7,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/imhanjie/agy-theme-pure.git"
+    "url": "https://github.com/heekkll/AgyThemeOverview.git"
   },
-  "homepage": "https://github.com/imhanjie/agy-theme-pure#readme",
+  "homepage": "https://github.com/heekkll/AgyThemeOverview#readme",
   "bugs": {
-    "url": "https://github.com/imhanjie/agy-theme-pure/issues"
+    "url": "https://github.com/heekkll/AgyThemeOverview/issues"
   },
   "os": [
     "darwin",
