@@ -847,6 +847,14 @@ function mountSidebar(css, version, localize, capabilities = {}) {
 
     let currentHref = null;
     let open = false;
+    let subCloseTimer = 0;
+
+    function clearSubCloseTimer() {
+      if (subCloseTimer) {
+        clearTimeout(subCloseTimer);
+        subCloseTimer = 0;
+      }
+    }
 
     function looksLikeLocalFile(value) {
       if (typeof value !== 'string') return false;
@@ -889,6 +897,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     }
 
     function hide() {
+      clearSubCloseTimer();
       if (!open) return;
       open = false;
       currentHref = null;
@@ -948,43 +957,78 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         subTrigger.className = 'agy-file-menu-item agy-file-menu-has-sub';
         subTrigger.setAttribute('role', 'menuitem');
         subTrigger.setAttribute('aria-haspopup', 'menu');
+        subTrigger.setAttribute('aria-expanded', 'false');
         subTrigger.innerHTML = '<span class="agy-file-menu-slot"></span><span class="agy-file-menu-label"></span><span class="agy-file-menu-chevron" aria-hidden="true">›</span>';
         subTrigger.querySelector('.agy-file-menu-label').textContent = t('fileMenu.openWith');
-        subTrigger.addEventListener('click', () => trigger('openWith'));
 
         const submenu = document.createElement('div');
         submenu.className = 'agy-file-submenu';
         submenu.setAttribute('role', 'menu');
+        const subScroll = document.createElement('div');
+        subScroll.className = 'agy-file-submenu-scroll';
 
         const editorIds = ['vscode', 'visualstudio', 'sublime', 'cursor', 'notepadpp', 'typora', 'antigravity', 'notepad'];
         for (const id of editorIds) {
           const app = openWithApps.find(item => item.id === id);
           if (!app) continue;
           const label = id === 'notepad' ? t('fileMenu.openInNotepad') : app.label;
-          submenu.append(makeItem(label, 'openApp', icons[id] || '', id));
+          subScroll.append(makeItem(label, 'openApp', icons[id] || '', id));
         }
 
-        submenu.append(makeItem(t('fileMenu.defaultApp'), 'open', icons.defaultApp));
-        submenu.append(makeItem(t('fileMenu.fileExplorer'), 'reveal', icons.explorer));
+        subScroll.append(makeItem(t('fileMenu.defaultApp'), 'open', icons.defaultApp));
+        subScroll.append(makeItem(t('fileMenu.fileExplorer'), 'reveal', icons.explorer));
 
         const shellIds = ['terminal', 'gitbash', 'wsl'];
         for (const id of shellIds) {
           const app = openWithApps.find(item => item.id === id);
           if (!app) continue;
           const label = id === 'terminal' ? t('fileMenu.terminal') : app.label;
-          submenu.append(makeItem(label, 'openApp', icons[id] || '', id));
+          subScroll.append(makeItem(label, 'openApp', icons[id] || '', id));
         }
 
         const subSep = document.createElement('div');
         subSep.className = 'agy-file-menu-sep';
-        submenu.append(subSep);
-        submenu.append(makeItem(t('fileMenu.chooseApp'), 'openWith'));
+        subScroll.append(subSep);
+        subScroll.append(makeItem(t('fileMenu.chooseApp'), 'openWith'));
+        submenu.append(subScroll);
 
-        subWrap.addEventListener('pointerenter', () => requestAnimationFrame(() => positionSubmenu(subWrap, submenu)));
-        subWrap.addEventListener('focusin', () => requestAnimationFrame(() => positionSubmenu(subWrap, submenu)));
+        function openSubmenu() {
+          clearSubCloseTimer();
+          subWrap.dataset.open = 'true';
+          subTrigger.setAttribute('aria-expanded', 'true');
+          requestAnimationFrame(() => positionSubmenu(subWrap, submenu));
+        }
+        function scheduleCloseSubmenu(delayMs = 280) {
+          clearSubCloseTimer();
+          subCloseTimer = setTimeout(() => {
+            delete subWrap.dataset.open;
+            subTrigger.setAttribute('aria-expanded', 'false');
+          }, delayMs);
+        }
+
+        subTrigger.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          openSubmenu();
+        });
+        subWrap.addEventListener('pointerenter', openSubmenu);
+        submenu.addEventListener('pointerenter', openSubmenu);
+        subWrap.addEventListener('pointerleave', () => scheduleCloseSubmenu(280));
+        subWrap.addEventListener('focusin', openSubmenu);
 
         subWrap.append(subTrigger, submenu);
         menu.append(subWrap);
+
+        // Gently close submenu if hovering another top-level item directly (with short grace for diagonal moves).
+        menu.onpointerover = event => {
+          if (subWrap.contains(event.target)) {
+            clearSubCloseTimer();
+            return;
+          }
+          if (subWrap.dataset.open === 'true' && event.target.closest('.agy-file-menu-item')) {
+            scheduleCloseSubmenu(180);
+          }
+        };
       }
 
       const sep = document.createElement('div');

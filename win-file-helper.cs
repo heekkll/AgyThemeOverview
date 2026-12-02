@@ -365,68 +365,105 @@ namespace AgyFileHelper
             return 0;
         }
 
+        private static bool IsOpenWithWindow(IntPtr h)
+        {
+            uint pid;
+            Native.GetWindowThreadProcessId(h, out pid);
+            try
+            {
+                Process proc = Process.GetProcessById((int)pid);
+                string name = proc.ProcessName;
+                if (name.Equals("OpenWith", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("PickerHost", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("ShellExperienceHost", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("rundll32", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            catch { }
+            string cls = Native.GetClass(h);
+            if (cls == "WinUIDesktopWin32WindowClass" || cls == "ApplicationFrameWindow" || cls == "#32770")
+            {
+                return true;
+            }
+            string title = Native.GetTitle(h);
+            if (!string.IsNullOrEmpty(title) && (
+                title.IndexOf("选取应用", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                title.IndexOf("打开方式", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                title.IndexOf("Open with", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                title.IndexOf("Pick an app", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                return true;
+            }
+            return false;
+        }
+
         private static int DoOpenWith(string targetPath)
         {
             HashSet<IntPtr> before = Native.SnapshotVisibleWindows();
             using (Form proxy = CreateForegroundProxy())
             {
                 IntPtr proxyHandle = proxy.Handle;
-                Thread watcher = new Thread(delegate()
-                {
-                    Stopwatch sw = Stopwatch.StartNew();
-                    while (sw.ElapsedMilliseconds < 3500)
-                    {
-                        IntPtr found = IntPtr.Zero;
-                        Native.EnumWindows(delegate(IntPtr h, IntPtr l)
-                        {
-                            if (h == proxyHandle || !Native.IsWindowVisible(h) || before.Contains(h)) return true;
-                            uint pid;
-                            Native.GetWindowThreadProcessId(h, out pid);
-                            try
-                            {
-                                Process proc = Process.GetProcessById((int)pid);
-                                string name = proc.ProcessName;
-                                if (name.Equals("OpenWith", StringComparison.OrdinalIgnoreCase) ||
-                                    name.Equals("PickerHost", StringComparison.OrdinalIgnoreCase) ||
-                                    name.Equals("rundll32", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    found = h;
-                                    return false;
-                                }
-                            }
-                            catch { }
-                            string cls = Native.GetClass(h);
-                            if (cls == "ApplicationFrameWindow" || cls == "#32770")
-                            {
-                                found = h;
-                                return false;
-                            }
-                            return true;
-                        }, IntPtr.Zero);
-
-                        if (found != IntPtr.Zero)
-                        {
-                            Native.ForceForeground(found);
-                            return;
-                        }
-                        Thread.Sleep(35);
-                    }
-                });
-                watcher.IsBackground = true;
-                watcher.Start();
-
                 Native.OPENASINFO info = new Native.OPENASINFO();
                 info.pcszFile = targetPath;
                 info.pcszClass = null;
                 info.oaifInFlags = Native.OAIF_ALLOW_REGISTRATION | Native.OAIF_REGISTER_EXT | Native.OAIF_EXEC;
-                // Pass IntPtr.Zero so Windows 11 centers OpenWith cleanly on the monitor while proxy holds foreground rights.
-                int hr = Native.SHOpenWithDialog(IntPtr.Zero, ref info);
-                if (hr != 0 && hr != unchecked((int)0x800704C7)) // ERROR_CANCELLED
+
+                // SHOpenWithDialog on Windows 11 launches OpenWith.exe asynchronously and returns immediately.
+                // Run it on a worker thread if it blocks (Windows 10) while the main thread watches and focuses OpenWith.
+                int dialogResult = 0;
+                bool dialogDone = false;
+                Thread launcher = new Thread(delegate()
+                {
+                    dialogResult = Native.SHOpenWithDialog(IntPtr.Zero, ref info);
+                    dialogDone = true;
+                });
+                launcher.SetApartmentState(ApartmentState.STA);
+                launcher.IsBackground = true;
+                launcher.Start();
+
+                // Wait briefly then hide our invisible proxy so it does not compete with OpenWith.exe for focus.
+                Thread.Sleep(120);
+                proxy.TopMost = false;
+                proxy.Hide();
+
+                if (dialogDone && dialogResult != 0 && dialogResult != unchecked((int)0x800704C7))
                 {
                     ProcessStartInfo psi = new ProcessStartInfo("rundll32.exe", "shell32.dll,OpenAs_RunDLL " + targetPath);
                     psi.UseShellExecute = false;
                     Process.Start(psi);
-                    watcher.Join(1800);
+                }
+
+                // Synchronously wait up to 3.5s for OpenWith.exe / PickerHost window and bring it to foreground.
+                Stopwatch sw = Stopwatch.StartNew();
+                IntPtr found = IntPtr.Zero;
+                while (sw.ElapsedMilliseconds < 3500)
+                {
+                    Native.EnumWindows(delegate(IntPtr h, IntPtr l)
+                    {
+                        if (h == proxyHandle || before.Contains(h)) return true;
+                        if (!Native.IsWindowVisible(h) && !Native.IsIconic(h)) return true;
+                        if (IsOpenWithWindow(h))
+                        {
+                            found = h;
+                            return false;
+                        }
+                        return true;
+                    }, IntPtr.Zero);
+
+                    if (found != IntPtr.Zero)
+                    {
+                        Native.ForceForeground(found);
+                        // WinUI 3 OpenWith finishes its first XAML frame slightly after HWND creation; reinforce once.
+                        Thread.Sleep(120);
+                        if (Native.IsWindow(found) && Native.GetForegroundWindow() != found)
+                        {
+                            Native.ForceForeground(found);
+                        }
+                        break;
+                    }
+                    Thread.Sleep(35);
                 }
             }
             return 0;
