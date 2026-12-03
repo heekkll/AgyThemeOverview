@@ -74,7 +74,7 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
 
   function update() {
     if (!view) return;
-    const {locale, smoothing, palette, composerGlow, showContextUsage, showGeminiQuota, audioVisualizer} = getPreference();
+    const {locale, smoothing, palette, font, composerGlow, showContextUsage, showGeminiQuota, audioVisualizer} = getPreference();
     const title = t('settings.menuLabel');
     view.button.textContent = title;
     view.page.querySelector('#agy-plugin-settings-heading').textContent = title;
@@ -82,6 +82,7 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     view.page.querySelector('[for="agy-interface-language"]').textContent = t('settings.displayLanguage');
     view.page.querySelector('[for="agy-font-smoothing"]').textContent = t('settings.fontSmoothing');
     view.page.querySelector('[for="agy-color-palette"]').textContent = t('settings.colorScheme');
+    view.page.querySelector('[for="agy-font-scheme"]').textContent = t('settings.fontScheme');
     view.language.value = locale;
     view.smoothing.checked = smoothing;
     view.glow.labels[0].textContent = t('settings.composerGlow');
@@ -109,6 +110,8 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
       t('audio.description');
     for (const option of view.palette.options) option.textContent = palettes[option.value].label[locale];
     view.palette.value = palette;
+    for (const option of view.font.options) option.textContent = t('font.' + option.value);
+    view.font.value = font;
     updateRelease();
   }
 
@@ -148,6 +151,8 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
         <input id="agy-font-smoothing" type="checkbox" role="switch"></div>
       <div class="agy-setting"><label for="agy-color-palette"></label>
         <select id="agy-color-palette"></select></div>
+      <div class="agy-setting"><label for="agy-font-scheme"></label>
+        <select id="agy-font-scheme"></select></div>
       <div class="agy-setting"><label for="agy-composer-glow"></label>
         <input id="agy-composer-glow" type="checkbox" role="switch"></div>
       <div class="agy-setting"><label for="agy-show-context-usage"></label>
@@ -213,6 +218,8 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     if (/^Win/.test(navigator.platform)) smoothing.closest('.agy-setting').style.display = 'none';
     const palette = page.querySelector('#agy-color-palette');
     for (const id of Object.keys(palettes)) palette.add(new Option(palettes[id].label.en, id));
+    const font = page.querySelector('#agy-font-scheme');
+    for (const id of ['system', 'harmony', 'misans', 'noto', 'wenkai', 'macos']) font.add(new Option(id, id));
     const glow = page.querySelector('#agy-composer-glow');
     glow.addEventListener('change', () => save({composerGlow: glow.checked}));
     const contextUsage = page.querySelector('#agy-show-context-usage');
@@ -220,12 +227,13 @@ function createSettings(pluginVersion, palettes, getPreference, save, localize) 
     language.addEventListener('change', () => save({locale: language.value}));
     smoothing.addEventListener('change', () => save({smoothing: smoothing.checked}));
     palette.addEventListener('change', () => save({palette: palette.value}));
+    font.addEventListener('change', () => save({font: font.value}));
     contextUsage.addEventListener('change', () => save({showContextUsage: contextUsage.checked}));
     geminiQuota.addEventListener('change', () => save({showGeminiQuota: geminiQuota.checked}));
     const onNavigate = event => {
       if (!page.hidden && !entry.contains(event.target) && event.target.closest('button, a, input')) show(false);
     };
-    view = {sidebar, content, entry, button, page, style, language, smoothing, palette, glow, contextUsage, geminiQuota, audio, audioHint, autoCheck, action, status, notes, onNavigate};
+    view = {sidebar, content, entry, button, page, style, language, smoothing, palette, font, glow, contextUsage, geminiQuota, audio, audioHint, autoCheck, action, status, notes, onNavigate};
     button.addEventListener('click', () => show(true));
     sidebar.addEventListener('click', onNavigate, true);
     document.head.append(style);

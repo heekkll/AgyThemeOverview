@@ -30,10 +30,10 @@ test('first launch uses only the first OS language, with English as the fallback
 
 test('legacy preferences keep the language and use the current appearance defaults', () => {
   assert.deepEqual(normalizePreference({locale: 'en', time: 9}), {
-    locale: 'en', palette: 'classic', smoothing: true, composerGlow: true, showContextUsage: true, showGeminiQuota: true, audioVisualizer: false, autoCheckUpdates: true, time: 9
+    locale: 'en', palette: 'classic', font: 'system', smoothing: true, composerGlow: true, showContextUsage: true, showGeminiQuota: true, audioVisualizer: false, autoCheckUpdates: true, time: 9
   });
   assert.equal(normalizePreference({locale: 'zh-TW', time: 9}).locale, 'zh-TW');
-  const classic = {locale: 'zh-CN', palette: 'classic', smoothing: false, composerGlow: false, audioVisualizer: false, autoCheckUpdates: true, time: 10};
+  const classic = {locale: 'zh-CN', palette: 'classic', font: 'system', smoothing: false, composerGlow: false, audioVisualizer: false, autoCheckUpdates: true, time: 10};
   assert.deepEqual(normalizePreference(classic), {...classic, showContextUsage: true, showGeminiQuota: true});
   assert.deepEqual(normalizePreference({...classic, showContextUsage: false}), {...classic, showContextUsage: false, showGeminiQuota: true});
   assert.deepEqual(normalizePreference({...classic, showGeminiQuota: false}), {...classic, showContextUsage: true, showGeminiQuota: false});
@@ -46,6 +46,10 @@ test('legacy preferences keep the language and use the current appearance defaul
   assert.equal(normalizePreference({...classic, smoothing: 'false'}), null);
   assert.equal(normalizePreference({...classic, palette: 'unknown'}), null);
   assert.equal(normalizePreference({...classic, palette: 'sage'}).palette, 'sage');
+  for (const font of ['system', 'harmony', 'misans', 'noto', 'wenkai', 'macos']) {
+    assert.equal(normalizePreference({...classic, font}).font, font);
+  }
+  assert.equal(normalizePreference({...classic, font: 'unknown'}), null);
 });
 
 test('each locale has the same English host sources, plugin IDs and placeholders', async () => {

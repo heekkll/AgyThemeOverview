@@ -5,8 +5,25 @@
   -webkit-font-smoothing: var(--agy-font-smoothing, antialiased);
 }
 
+/* Selectable font schemes across Codex, Claude Code, and all color palettes. */
+:root[data-agy-pure-sidebar][data-agy-font="harmony"] {
+  --agy-ui-font: "Inter", "Inter Variable", "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+}
+:root[data-agy-pure-sidebar][data-agy-font="misans"] {
+  --agy-ui-font: "Inter", "Inter Variable", "MiSans", "MiSans VF", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+}
+:root[data-agy-pure-sidebar][data-agy-font="noto"] {
+  --agy-ui-font: "Segoe UI Variable", "Segoe UI", "Inter", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+}
+:root[data-agy-pure-sidebar][data-agy-font="wenkai"] {
+  --agy-ui-font: "Inter", "LXGW WenKai", "LXGW WenKai Screen", "LXGW WenKai GB", "LXGW WenKai Lite", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+}
+:root[data-agy-pure-sidebar][data-agy-font="macos"] {
+  --agy-ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "PingFang SC", "PingFang TC", "Hiragino Sans", "Inter", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+}
+
 /* The host redeclares its font tokens on body and on Google Sans text runs. */
-:root[data-agy-pure-sidebar] :is(body, .font-sans) {
+:root[data-agy-pure-sidebar] :is(body, .font-sans, .settings-modal-container) {
   --font-sans: var(--agy-ui-font);
   --font-weight-normal: 400;
   --font-weight-medium: 500;

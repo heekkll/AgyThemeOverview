@@ -1658,6 +1658,13 @@
     "audio.windowsStarting": "Starting the audio visualizer…",
     "audio.windowsUnavailable": "Check the default output device, then turn the visualizer off and on again.",
     "audio.windowsBuildError": "Could not compile the audio helper. Check the Windows .NET Framework installation.",
-    "account.themeSettings": "Theme settings"
+    "account.themeSettings": "Theme settings",
+    "settings.fontScheme": "Font scheme",
+    "font.system": "System default",
+    "font.harmony": "Mac Style (Inter + HarmonyOS Sans)",
+    "font.misans": "Modern Clean (Inter + MiSans)",
+    "font.noto": "Noto Sans SC",
+    "font.wenkai": "LXGW WenKai",
+    "font.macos": "Native macOS (SF Pro + PingFang)"
   }
 }

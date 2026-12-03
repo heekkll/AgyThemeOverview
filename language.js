@@ -807,6 +807,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     if (!value || value.time < pref.time) return;
     pref = value;
     document.documentElement.dataset.agyPalette = value.palette;
+    document.documentElement.dataset.agyFont = value.font;
     document.documentElement.dataset.agyFontSmoothing = value.smoothing ? 'on' : 'off';
     document.documentElement.toggleAttribute('data-agy-composer-glow', value.composerGlow);
     document.documentElement.toggleAttribute('data-agy-audio-visualizer', value.audioVisualizer);
@@ -876,6 +877,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
       settingsUI.remove();
       document.documentElement.removeAttribute('data-agy-update-available');
       delete document.documentElement.dataset.agyPalette;
+      delete document.documentElement.dataset.agyFont;
       delete document.documentElement.dataset.agyFontSmoothing;
       document.documentElement.removeAttribute('data-agy-composer-glow');
       document.documentElement.removeAttribute('data-agy-audio-visualizer');

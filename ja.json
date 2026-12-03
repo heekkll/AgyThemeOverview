@@ -1658,6 +1658,13 @@
     "audio.windowsStarting": "オーディオビジュアライザーを起動中…",
     "audio.windowsUnavailable": "既定の出力デバイスを確認し、この設定をオフにしてから再度オンにしてください。",
     "audio.windowsBuildError": "音声コンポーネントをコンパイルできません。Windows の .NET Framework を確認してください。",
-    "account.themeSettings": "テーマ設定"
+    "account.themeSettings": "テーマ設定",
+    "settings.fontScheme": "フォントテーマ",
+    "font.system": "システム既定",
+    "font.harmony": "Mac 風（Inter + HarmonyOS Sans）",
+    "font.misans": "モダン（Inter + MiSans）",
+    "font.noto": "Noto Sans SC",
+    "font.wenkai": "LXGW WenKai",
+    "font.macos": "ネイティブ macOS（SF Pro + PingFang）"
   }
 }

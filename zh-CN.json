@@ -1658,6 +1658,13 @@
     "audio.windowsStarting": "正在启动音频可视化…",
     "audio.windowsUnavailable": "请检查默认声音输出设备，再关闭并重新开启此项。",
     "audio.windowsBuildError": "无法编译音频组件，请检查 Windows 的 .NET Framework 安装。",
-    "account.themeSettings": "主题设置"
+    "account.themeSettings": "主题设置",
+    "settings.fontScheme": "字体方案",
+    "font.system": "系统默认",
+    "font.harmony": "Mac 风格（Inter + 鸿蒙黑体）",
+    "font.misans": "现代利落（Inter + MiSans）",
+    "font.noto": "思源黑体（Noto Sans SC）",
+    "font.wenkai": "霞鹜文楷（LXGW WenKai）",
+    "font.macos": "原生 macOS（SF Pro + 苹方）"
   }
 }

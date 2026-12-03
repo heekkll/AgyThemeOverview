@@ -1658,6 +1658,13 @@
     "audio.windowsStarting": "正在啟動音訊視覺化…",
     "audio.windowsUnavailable": "請檢查預設音訊輸出裝置，再關閉並重新開啟此項。",
     "audio.windowsBuildError": "無法編譯音訊元件，請檢查 Windows 的 .NET Framework 安裝。",
-    "account.themeSettings": "主題設定"
+    "account.themeSettings": "主題設定",
+    "settings.fontScheme": "字型方案",
+    "font.system": "系統預設",
+    "font.harmony": "Mac 風格（Inter + 鴻蒙黑體）",
+    "font.misans": "現代俐落（Inter + MiSans）",
+    "font.noto": "思源黑體（Noto Sans SC）",
+    "font.wenkai": "霞鶩文楷（LXGW WenKai）",
+    "font.macos": "原生 macOS（SF Pro + 蘋方）"
   }
 }

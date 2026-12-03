@@ -2,7 +2,7 @@
 
 基于开源项目 [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)（MIT License）打造的 **Windows 完整适配 + 真实 Codex 配色 + 文件右键菜单增强版**，同时兼容 macOS，无侵入、零修改 Antigravity 应用本体。
 
-当前版本 **`v0.5.5`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
+当前版本 **`v0.5.6`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，并新增可切换字体方案与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
 
 ---
 
@@ -17,11 +17,19 @@
 - **Windows 顶栏与字体优化**：移除左侧 macOS 红绿灯留白并将侧栏折叠按钮对齐 52px 导航轨；优先使用 `Segoe UI Variable` / `Microsoft YaHei UI` / `Cascadia Mono`。
 - **独立更新源与一键升级**：内置更新检查已指向本仓库 `heekkll/AgyThemeOverview` 的 GitHub Releases（推送 `vX.Y.Z` 标签即可通过 GitHub Actions 自动打包发布），避免拉取仅支持 macOS 的上游压缩包误覆盖 Windows 定制功能。
 
-### 2. 真实 Codex 桌面端配色（已调整）
+### 2. 真实 Codex 桌面端配色 & 6 套可选字体方案
 默认 `Codex`（`classic`）配色已调校为真实 Codex 桌面端风格（同时保留 `Claude Code`、`淡绿`、`雾蓝`、`浅藤紫`、`暖沙` 共 6 套明暗配色）：
 - **用户消息气泡**：中性灰（浅色 `#f2f2f2` / 深色 `#2b2b2b`）+ 黑白高对比文字
 - **文件胶囊与超链接**：Codex 蓝（浅色 `#1d63c4` / 深色 `#6ba5ff`）
 - **发送 / 语音按钮**：高对比黑白按钮（深色白底黑图标 / 浅色黑底白图标）
+- **独立「字体方案」切换**（适用于 `Codex`、`Claude Code` 及所有配色方案，位于「Pure 主题设置」配色方案下方）：
+  - `系统默认`：保留系统原生无衬线字体
+  - `Mac 风格（Inter + 鸿蒙黑体）`：`Inter` + `HarmonyOS Sans SC`（圆润均衡，最接近 macOS 观感）
+  - `现代利落（Inter + MiSans）`：`Inter` + `MiSans`（笔画干练、暗色清晰）
+  - `思源黑体（Noto Sans SC）`：`Segoe UI Variable` + `Noto Sans SC`
+  - `霞鹜文楷（LXGW WenKai）`：`Inter` + `LXGW WenKai`（温润护眼、适合长文阅读）
+  - `原生 macOS（SF Pro + 苹方）`：`SF Pro` + `PingFang SC`（macOS 原生或本机已安装苹方时优先调用）
+  - Windows 端可运行仓库内 `.\install-fonts-win.ps1` 一键下载并安装免费开源的 `Inter`、`HarmonyOS Sans SC`、`MiSans VF`、`LXGW WenKai` 到当前用户字体库（无需管理员权限）。
 
 ### 3. 新增 Codex 风格「本地文件链接右键菜单」（含前台窗口激活）
 右键点击对话中任意本地文件链接，即可弹出快捷菜单（按住 `Shift + 右键` 可临时使用原生右键菜单）；Windows 端内置原生 C# GUI 前台激活助手（`win-file-helper.cs`），通过 `SHOpenFolderAndSelectItems` / `SHOpenWithDialog` 与 Win32 前台窗口切换机制，确保资源管理器、打开方式、另存为与外部应用**直接弹出到桌面最前，不再只在任务栏闪烁**：
