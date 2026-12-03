@@ -1661,8 +1661,8 @@
     "account.themeSettings": "主题设置",
     "settings.fontScheme": "字体方案",
     "font.system": "系统默认",
-    "font.harmony": "Mac 风格（Inter + 鸿蒙黑体）",
-    "font.misans": "现代利落（Inter + MiSans）",
+    "font.harmony": "Mac 风格（鸿蒙黑体）",
+    "font.misans": "现代利落（MiSans）",
     "font.noto": "思源黑体（Noto Sans SC）",
     "font.wenkai": "霞鹜文楷（LXGW WenKai）",
     "font.macos": "原生 macOS（SF Pro + 苹方）"

@@ -1661,8 +1661,8 @@
     "account.themeSettings": "テーマ設定",
     "settings.fontScheme": "フォントテーマ",
     "font.system": "システム既定",
-    "font.harmony": "Mac 風（Inter + HarmonyOS Sans）",
-    "font.misans": "モダン（Inter + MiSans）",
+    "font.harmony": "Mac 風（HarmonyOS Sans）",
+    "font.misans": "モダン（MiSans）",
     "font.noto": "Noto Sans SC",
     "font.wenkai": "LXGW WenKai",
     "font.macos": "ネイティブ macOS（SF Pro + PingFang）"

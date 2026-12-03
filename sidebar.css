@@ -5,21 +5,22 @@
   -webkit-font-smoothing: var(--agy-font-smoothing, antialiased);
 }
 
-/* Selectable font schemes across Codex, Claude Code, and all color palettes. */
+/* Selectable font schemes across Codex, Claude Code, and all color palettes.
+ * Each CJK typeface comes first so its matching Latin glyphs and numerals stay unified with Chinese text. */
 :root[data-agy-pure-sidebar][data-agy-font="harmony"] {
-  --agy-ui-font: "Inter", "Inter Variable", "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+  --agy-ui-font: "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Inter", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
 }
 :root[data-agy-pure-sidebar][data-agy-font="misans"] {
-  --agy-ui-font: "Inter", "Inter Variable", "MiSans", "MiSans VF", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+  --agy-ui-font: "MiSans", "MiSans VF", "PingFang SC", "Inter", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
 }
 :root[data-agy-pure-sidebar][data-agy-font="noto"] {
-  --agy-ui-font: "Segoe UI Variable", "Segoe UI", "Inter", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --agy-ui-font: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
 }
 :root[data-agy-pure-sidebar][data-agy-font="wenkai"] {
-  --agy-ui-font: "Inter", "LXGW WenKai", "LXGW WenKai Screen", "LXGW WenKai GB", "LXGW WenKai Lite", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  --agy-ui-font: "LXGW WenKai", "LXGW WenKai Screen", "LXGW WenKai GB", "LXGW WenKai Lite", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
 }
 :root[data-agy-pure-sidebar][data-agy-font="macos"] {
-  --agy-ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "PingFang SC", "PingFang TC", "Hiragino Sans", "Inter", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+  --agy-ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "SF Pro Display", "SF Pro", "PingFang TC", "Hiragino Sans", "HarmonyOS Sans SC", "Inter", "Microsoft YaHei UI", sans-serif;
 }
 
 /* The host redeclares its font tokens on body and on Google Sans text runs. */
@@ -55,8 +56,18 @@
   line-height: 1.8;
 }
 
-[data-testid="agent-response"] :where(.md-divider-spacing, .prose, .markdown-body) code:not(pre *) {
-  font-family: ui-monospace, "SFMono-Regular", "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+/* Keep inline backtick pills visually unified with the active UI font; keep fenced code blocks monospace with CJK fallback. */
+:is([data-testid="agent-response"], [data-testid="user-message-content"]) pre code {
+  font-family: ui-monospace, "SFMono-Regular", "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", var(--agy-ui-font), monospace;
+}
+
+:is([data-testid="agent-response"], [data-testid="user-message-content"]) :where(.md-divider-spacing, .prose, .markdown-body) code:not(pre *),
+[data-testid="agent-response"] [data-markdown-root] code:not(pre *),
+[data-testid="agent-response"] :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote) code,
+[data-testid="user-message-content"] code:not(pre *) {
+  font-family: var(--agy-ui-font) !important;
+  font-size: 0.95em;
+  font-weight: inherit;
 }
 
 /* Fade the controls together while keeping the toolbar's space in the reply. */

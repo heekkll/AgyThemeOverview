@@ -2,7 +2,7 @@
 
 基于开源项目 [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)（MIT License）打造的 **Windows 完整适配 + 真实 Codex 配色 + 文件右键菜单增强版**，同时兼容 macOS，无侵入、零修改 Antigravity 应用本体。
 
-当前版本 **`v0.5.6`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，并新增可切换字体方案与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
+当前版本 **`v0.5.7`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，并新增可切换中英一体化字体方案、统一行内标签排版与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
 
 ---
 
@@ -22,13 +22,13 @@
 - **用户消息气泡**：中性灰（浅色 `#f2f2f2` / 深色 `#2b2b2b`）+ 黑白高对比文字
 - **文件胶囊与超链接**：Codex 蓝（浅色 `#1d63c4` / 深色 `#6ba5ff`）
 - **发送 / 语音按钮**：高对比黑白按钮（深色白底黑图标 / 浅色黑底白图标）
-- **独立「字体方案」切换**（适用于 `Codex`、`Claude Code` 及所有配色方案，位于「Pure 主题设置」配色方案下方）：
+- **独立「字体方案」切换**（适用于 `Codex`、`Claude Code` 及所有配色方案，位于「Pure 主题设置」配色方案下方；各方案优先使用中英一体化字形，且行内反引号胶囊自动继承当前正文字体，仅多行代码块保留等宽字体）：
   - `系统默认`：保留系统原生无衬线字体
-  - `Mac 风格（Inter + 鸿蒙黑体）`：`Inter` + `HarmonyOS Sans SC`（圆润均衡，最接近 macOS 观感）
-  - `现代利落（Inter + MiSans）`：`Inter` + `MiSans`（笔画干练、暗色清晰）
-  - `思源黑体（Noto Sans SC）`：`Segoe UI Variable` + `Noto Sans SC`
-  - `霞鹜文楷（LXGW WenKai）`：`Inter` + `LXGW WenKai`（温润护眼、适合长文阅读）
-  - `原生 macOS（SF Pro + 苹方）`：`SF Pro` + `PingFang SC`（macOS 原生或本机已安装苹方时优先调用）
+  - `Mac 风格（鸿蒙黑体）`：`HarmonyOS Sans SC`（自带配套英文数字，圆润均衡、最接近 macOS 观感）
+  - `现代利落（MiSans）`：`MiSans VF`（自带配套英文数字，笔画干练、暗色清晰）
+  - `思源黑体（Noto Sans SC）`：`Noto Sans SC`
+  - `霞鹜文楷（LXGW WenKai）`：`LXGW WenKai`（温润护眼、适合长文阅读）
+  - `原生 macOS（SF Pro + 苹方）`：`PingFang SC` / `SF Pro`（macOS 原生或本机已安装苹方时优先调用）
   - Windows 端可运行仓库内 `.\install-fonts-win.ps1` 一键下载并安装免费开源的 `Inter`、`HarmonyOS Sans SC`、`MiSans VF`、`LXGW WenKai` 到当前用户字体库（无需管理员权限）。
 
 ### 3. 新增 Codex 风格「本地文件链接右键菜单」（含前台窗口激活）
