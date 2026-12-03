@@ -765,7 +765,8 @@
       "Remote only": "仅远程",
       "Sign in needed": "需要登录",
       "Sign in to finish setting up this plugin.": "请登录以完成插件配置。",
-      "Disabled. Open the plugin page to finish setup.": "插件已停用。打开插件页完成配置。"
+      "Disabled. Open the plugin page to finish setup.": "插件已停用。打开插件页完成配置。",
+      "Show in File Explorer": "在资源管理器中显示"
     },
     "settings": {
       "General": "通用",
@@ -1298,7 +1299,8 @@
       "Copy File Name": "复制文件名",
       "Copy Relative Path": "复制相对路径",
       "Maximize Width": "将表格展开至整行",
-      "Minimize Width": "恢复正文宽度"
+      "Minimize Width": "恢复正文宽度",
+      "Show in File Explorer": "在资源管理器中显示"
     },
     "hints": {
       "Create a project on this computer or remotely.": "在本机或远程主机上创建项目。",
@@ -1665,6 +1667,8 @@
     "font.misans": "现代利落（MiSans）",
     "font.noto": "思源黑体（Noto Sans SC）",
     "font.wenkai": "霞鹜文楷（LXGW WenKai）",
-    "font.macos": "原生 macOS（SF Pro + 苹方）"
+    "font.macos": "原生 macOS（SF Pro + 苹方）",
+    "project.pin": "置顶项目",
+    "project.unpin": "取消置顶项目"
   }
 }

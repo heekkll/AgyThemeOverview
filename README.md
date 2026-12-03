@@ -2,7 +2,7 @@
 
 基于开源项目 [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)（MIT License）打造的 **Windows 完整适配 + 真实 Codex 配色 + 文件右键菜单增强版**，同时兼容 macOS，无侵入、零修改 Antigravity 应用本体。
 
-当前版本 **`v0.5.7`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，并新增可切换中英一体化字体方案、统一行内标签排版与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
+当前版本 **`v0.5.8`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，新增侧栏项目置顶、可切换中英一体化字体方案、统一行内标签排版与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
 
 ---
 
@@ -31,7 +31,12 @@
   - `原生 macOS（SF Pro + 苹方）`：`PingFang SC` / `SF Pro`（macOS 原生或本机已安装苹方时优先调用）
   - Windows 端可运行仓库内 `.\install-fonts-win.ps1` 一键下载并安装免费开源的 `Inter`、`HarmonyOS Sans SC`、`MiSans VF`、`LXGW WenKai` 到当前用户字体库（无需管理员权限）。
 
-### 3. 新增 Codex 风格「本地文件链接右键菜单」（含前台窗口激活）
+### 3. 侧栏「项目置顶」与 Codex 风格「本地文件右键菜单」
+- **侧栏项目置顶 / 取消置顶**（持久化保存、跨窗口同步、折叠/展开平滑联动）：
+  - 鼠标悬停任意项目行，点击右侧新增的 **📌 图钉按钮**即可一键置顶或取消置顶；
+  - 也可点击项目右侧 **`⋮` 选项菜单 →「置顶项目 / 取消置顶项目」**操作（同时补齐 Windows 菜单「在资源管理器中显示」中文化）；
+  - 已置顶项目会自动移至项目列表顶部并显示图钉徽标，支持同时置顶多个项目，重启 Antigravity 自动记忆顺序。
+
 右键点击对话中任意本地文件链接，即可弹出快捷菜单（按住 `Shift + 右键` 可临时使用原生右键菜单）；Windows 端内置原生 C# GUI 前台激活助手（`win-file-helper.cs`），通过 `SHOpenFolderAndSelectItems` / `SHOpenWithDialog` 与 Win32 前台窗口切换机制，确保资源管理器、打开方式、另存为与外部应用**直接弹出到桌面最前，不再只在任务栏闪烁**：
 - **打开文件**：调用系统默认程序直接在前台打开
 - **在 VS Code 中打开**（自动检测本机 `Code.exe`，带 `#L行号` 自动 `--goto` 跳转）

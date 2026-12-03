@@ -765,7 +765,8 @@
       "Remote only": "Remote only",
       "Sign in needed": "Sign in needed",
       "Sign in to finish setting up this plugin.": "Sign in to finish setting up this plugin.",
-      "Disabled. Open the plugin page to finish setup.": "Disabled. Open the plugin page to finish setup."
+      "Disabled. Open the plugin page to finish setup.": "Disabled. Open the plugin page to finish setup.",
+      "Show in File Explorer": "Show in File Explorer"
     },
     "settings": {
       "General": "General",
@@ -1298,7 +1299,8 @@
       "Copy File Name": "Copy File Name",
       "Copy Relative Path": "Copy Relative Path",
       "Maximize Width": "Maximize Width",
-      "Minimize Width": "Minimize Width"
+      "Minimize Width": "Minimize Width",
+      "Show in File Explorer": "Show in File Explorer"
     },
     "hints": {
       "Create a project on this computer or remotely.": "Create a project on this computer or remotely.",
@@ -1665,6 +1667,8 @@
     "font.misans": "Modern Clean (MiSans)",
     "font.noto": "Noto Sans SC",
     "font.wenkai": "LXGW WenKai",
-    "font.macos": "Native macOS (SF Pro + PingFang)"
+    "font.macos": "Native macOS (SF Pro + PingFang)",
+    "project.pin": "Pin project",
+    "project.unpin": "Unpin project"
   }
 }

@@ -765,7 +765,8 @@
       "Remote only": "僅遠程",
       "Sign in needed": "需要登入",
       "Sign in to finish setting up this plugin.": "請登入以完成外掛程式設定。",
-      "Disabled. Open the plugin page to finish setup.": "外掛程式已停用。開啟外掛程式頁完成設定。"
+      "Disabled. Open the plugin page to finish setup.": "外掛程式已停用。開啟外掛程式頁完成設定。",
+      "Show in File Explorer": "在檔案總管中顯示"
     },
     "settings": {
       "General": "通用",
@@ -1298,7 +1299,8 @@
       "Copy File Name": "複製檔名",
       "Copy Relative Path": "複製相對路徑",
       "Maximize Width": "將表格展開至整行",
-      "Minimize Width": "恢復正文寬度"
+      "Minimize Width": "恢復正文寬度",
+      "Show in File Explorer": "在檔案總管中顯示"
     },
     "hints": {
       "Create a project on this computer or remotely.": "在本機或遠程主機上建立專案。",
@@ -1665,6 +1667,8 @@
     "font.misans": "現代俐落（MiSans）",
     "font.noto": "思源黑體（Noto Sans SC）",
     "font.wenkai": "霞鶩文楷（LXGW WenKai）",
-    "font.macos": "原生 macOS（SF Pro + 蘋方）"
+    "font.macos": "原生 macOS（SF Pro + 蘋方）",
+    "project.pin": "釘選專案",
+    "project.unpin": "取消釘選專案"
   }
 }

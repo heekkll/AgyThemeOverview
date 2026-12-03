@@ -814,6 +814,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     document.documentElement.dataset.agyContextUsage = value.showContextUsage ? 'on' : 'off';
     document.documentElement.dataset.agyGeminiQuota = value.showGeminiQuota ? 'on' : 'off';
     settingsUI.update();
+    globalThis.__agyPureSidebar?.syncPinnedProjects?.();
     if (value.time) {
       try { const json = JSON.stringify(value); if (localStorage.getItem(key) !== json) localStorage.setItem(key,json); } catch {}
     }
@@ -863,6 +864,13 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   window.addEventListener('storage', onStorage);
   window.__agyPureLanguage = {
     openThemeSettings: settingsUI.open,
+    togglePinnedProject(projectId) {
+      if (typeof projectId !== 'string' || !projectId) return;
+      const list = pref.pinnedProjects || [];
+      const next = list.includes(projectId) ? list.filter(id => id !== projectId) : [projectId, ...list];
+      sync({...pref, pinnedProjects: next, time: Math.max(Date.now(), pref.time + 1)});
+      window.__agyPureSaveLanguage?.(JSON.stringify(pref));
+    },
     setAudioStatus: settingsUI.setAudioStatus, setUpdateState: settingsUI.setUpdateState, get updateRevision() { return settingsUI.revision; },
     version, menuLabel, get preference() { return pref; }, sync,
     get paletteCanvas() { return palettes[pref.palette].canvas; },

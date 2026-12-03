@@ -765,7 +765,8 @@
       "Remote only": "リモートのみ",
       "Sign in needed": "ログインが必要",
       "Sign in to finish setting up this plugin.": "ログインしてプラグインの設定を完了してください。",
-      "Disabled. Open the plugin page to finish setup.": "プラグインは無効です。プラグインページで設定を完了してください。"
+      "Disabled. Open the plugin page to finish setup.": "プラグインは無効です。プラグインページで設定を完了してください。",
+      "Show in File Explorer": "エクスプローラーで表示"
     },
     "settings": {
       "General": "一般",
@@ -1298,7 +1299,8 @@
       "Copy File Name": "ファイル名をコピーする",
       "Copy Relative Path": "相対パスのコピー",
       "Maximize Width": "幅を最大化",
-      "Minimize Width": "幅の最小化"
+      "Minimize Width": "幅の最小化",
+      "Show in File Explorer": "エクスプローラーで表示"
     },
     "hints": {
       "Create a project on this computer or remotely.": "このコンピューターまたはリモートでプロジェクトを作成します。",
@@ -1665,6 +1667,8 @@
     "font.misans": "モダン（MiSans）",
     "font.noto": "Noto Sans SC",
     "font.wenkai": "LXGW WenKai",
-    "font.macos": "ネイティブ macOS（SF Pro + PingFang）"
+    "font.macos": "ネイティブ macOS（SF Pro + PingFang）",
+    "project.pin": "プロジェクトを固定",
+    "project.unpin": "プロジェクトの固定を解除"
   }
 }

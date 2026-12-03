@@ -492,8 +492,29 @@
     @media (prefers-reduced-motion: no-preference) {
       .agy-project-folding { transition: height 300ms cubic-bezier(.19, 1, .22, 1); }
       .agy-project-folding > [data-index] {
-        transition: transform 300ms cubic-bezier(.19, 1, .22, 1);
+        transition: transform 300ms cubic-bezier(.19, 1, .22, 1), translate 300ms cubic-bezier(.19, 1, .22, 1);
       }
+    }
+    /* Project pin badge and 1-click pin button */
+    [data-testid="project-header-container"]:is(:hover, :focus-within) [data-testid="project-header"] {
+      padding-inline-end: 86px !important;
+    }
+    .agy-project-pin-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-start: 4px;
+      color: var(--agy-muted);
+      opacity: 0.85;
+      flex-shrink: 0;
+      transform: rotate(35deg);
+    }
+    .agy-project-pin-btn svg,
+    [data-agy-project-pin-item] svg {
+      transform: rotate(35deg);
+      flex-shrink: 0;
+    }
+    .agy-project-pin-btn[data-pinned="true"] {
+      color: var(--agy-ink) !important;
     }
     .agy-project-fold-exit {
       position: absolute;

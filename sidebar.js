@@ -842,6 +842,254 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     }
   }
   const fileContextMenu = installFileContextMenu();
+  const projectPinning = installProjectPinning();
+  function installProjectPinning() {
+    const PIN_OUTLINE = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Zm-286 80h252l-46-46v-314H400v314l-46 46Zm126 0Z"/></svg>';
+    const PIN_FILLED = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Z"/></svg>';
+    let applying = false;
+    let frame = 0;
+
+    function getPinned() {
+      const live = globalThis.__agyPureLanguage?.preference?.pinnedProjects;
+      if (Array.isArray(live)) return live;
+      try {
+        const saved = JSON.parse(localStorage.getItem('agy-pure:display-language') || 'null');
+        if (Array.isArray(saved?.pinnedProjects)) return saved.pinnedProjects;
+      } catch {}
+      return [];
+    }
+
+    function nativeY(row) {
+      const m = /translateY\(\s*(-?\d+(?:\.\d+)?)px\s*\)/.exec(row.style.transform || '');
+      return m ? parseFloat(m[1]) : NaN;
+    }
+
+    function isSpacerRow(row) {
+      return !row.textContent.trim() && !row.querySelector('a, button, svg');
+    }
+
+    function pinLabel(pinned) {
+      return t(pinned ? 'project.unpin' : 'project.pin');
+    }
+
+    function syncProjects() {
+      frame = 0;
+      if (applying || !nav.isConnected) return;
+      applying = true;
+      try {
+        const pinned = getPinned();
+        const headers = [...nav.querySelectorAll('[data-testid="project-header"]')];
+        for (const header of headers) {
+          const row = header.closest('[data-index]');
+          const projectId = row?.dataset.sidebarSectionDropId;
+          if (!projectId) continue;
+          const isPinned = pinned.includes(projectId);
+          if (isPinned) {
+            if (row.dataset.agyProjectPinned !== 'true') row.dataset.agyProjectPinned = 'true';
+          } else if (row.hasAttribute('data-agy-project-pinned')) {
+            delete row.dataset.agyProjectPinned;
+          }
+
+          // Subtle pin badge inside header next to project title when pinned.
+          const titleSpan = header.querySelector('span.truncate');
+          if (titleSpan?.parentElement) {
+            let badge = titleSpan.parentElement.querySelector('.agy-project-pin-badge');
+            if (isPinned) {
+              if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'agy-project-pin-badge';
+                badge.setAttribute('aria-hidden', 'true');
+                badge.innerHTML = PIN_FILLED;
+                titleSpan.parentElement.append(badge);
+              }
+            } else {
+              badge?.remove();
+            }
+          }
+
+          // 1-click Pin/Unpin button inside hover actions bar.
+          const actions = row.querySelector('[data-testid="project-header-actions"]');
+          if (actions) {
+            let btn = actions.querySelector('.agy-project-pin-btn');
+            if (!btn) {
+              btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'agy-project-pin-btn agy-button agy-button-icon inline-flex items-center font-medium transition-colors select-none outline-none cursor-pointer justify-center bg-transparent text-muted-foreground hover:text-foreground hover:bg-sidebar-secondary h-6 w-6 shrink-0 rounded-md';
+              btn.setAttribute('data-no-drag', '');
+              btn.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                const id = btn.closest('[data-sidebar-section-drop-id]')?.dataset.sidebarSectionDropId;
+                if (id) globalThis.__agyPureLanguage?.togglePinnedProject?.(id);
+              });
+              actions.prepend(btn);
+            }
+            const label = pinLabel(isPinned);
+            const state = isPinned ? 'true' : 'false';
+            if (btn.dataset.pinned !== state) {
+              btn.dataset.pinned = state;
+              btn.innerHTML = isPinned ? PIN_FILLED : PIN_OUTLINE;
+            }
+            if (btn.getAttribute('aria-label') !== label) {
+              btn.setAttribute('aria-label', label);
+              btn.title = label;
+            }
+          }
+        }
+
+        // Reorder contiguous project groups visually via CSS translate (composes with React transform).
+        const firstRow = headers[0]?.closest('[data-index]');
+        const list = firstRow?.parentElement;
+        if (!list) return;
+        const rows = [...list.children]
+          .filter(el => el.hasAttribute('data-index'))
+          .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+        const groups = [];
+        let current = null;
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          const header = row.querySelector('[data-testid="project-header"]');
+          const dropId = row.dataset.sidebarSectionDropId;
+          if (header && dropId) {
+            if (current) {
+              current.nativeBottom = nativeY(row);
+              current = null;
+            }
+            const top = nativeY(row);
+            if (!Number.isFinite(top)) continue;
+            current = {id: dropId, rows: [row], nativeTop: top, nativeBottom: NaN};
+            groups.push(current);
+            continue;
+          }
+          if (!current) continue;
+          if (row.querySelector('[data-testid="section-header"]') || isSpacerRow(row)) {
+            current.nativeBottom = nativeY(row);
+            current = null;
+            continue;
+          }
+          current.rows.push(row);
+        }
+        if (current) {
+          const last = current.rows[current.rows.length - 1];
+          const lastIdx = rows.indexOf(last);
+          const next = rows[lastIdx + 1];
+          const nextTop = next ? nativeY(next) : NaN;
+          current.nativeBottom = Number.isFinite(nextTop)
+            ? nextTop
+            : nativeY(last) + Math.round(last.getBoundingClientRect().height);
+        }
+
+        const shifted = new Set();
+        let contiguous = groups.length > 1;
+        for (const g of groups) {
+          g.height = Math.round(g.nativeBottom - g.nativeTop);
+          if (!Number.isFinite(g.height) || g.height <= 0) contiguous = false;
+        }
+        for (let i = 0; contiguous && i < groups.length - 1; i++) {
+          if (Math.abs(groups[i].nativeBottom - groups[i + 1].nativeTop) > 4) contiguous = false;
+        }
+
+        const hasActivePin = contiguous && groups.some(g => pinned.includes(g.id));
+        if (hasActivePin) {
+          const rank = id => {
+            const idx = pinned.indexOf(id);
+            return idx === -1 ? Infinity : idx;
+          };
+          const ordered = [...groups].sort((a, b) => rank(a.id) - rank(b.id));
+          let cursor = groups[0].nativeTop;
+          for (const g of ordered) {
+            const delta = Math.round(cursor - g.nativeTop);
+            const value = delta ? `0 ${delta}px` : '';
+            for (const row of g.rows) {
+              shifted.add(row);
+              if (row.style.translate !== value) row.style.translate = value;
+            }
+            cursor += g.height;
+          }
+        }
+        for (const row of rows) {
+          if (!shifted.has(row) && row.style.translate) row.style.translate = '';
+        }
+      } finally {
+        applying = false;
+      }
+    }
+
+    function scheduleSync() {
+      if (applying || frame) return;
+      frame = requestAnimationFrame(syncProjects);
+    }
+
+    function enhanceProjectMenu(menu) {
+      if (!menu || menu.classList.contains('agy-file-menu')) return;
+      const copyItem = menu.querySelector('[data-testid="group-header-copy-item"]');
+      if (!copyItem) return;
+      const triggerId = menu.getAttribute('aria-labelledby');
+      const trigger = triggerId ? document.getElementById(triggerId) : null;
+      const projectId = trigger?.closest('[data-sidebar-section-drop-id]')?.dataset.sidebarSectionDropId;
+      if (!projectId) return;
+      const isPinned = getPinned().includes(projectId);
+      const label = pinLabel(isPinned);
+      let item = menu.querySelector('[data-agy-project-pin-item]');
+      if (!item) {
+        item = document.createElement('div');
+        item.setAttribute('role', 'menuitem');
+        item.tabIndex = -1;
+        item.dataset.agyProjectPinItem = 'true';
+        item.className = copyItem.className;
+        item.addEventListener('pointerenter', () => {
+          item.setAttribute('data-highlighted', '');
+        });
+        item.addEventListener('pointerleave', () => {
+          item.removeAttribute('data-highlighted');
+        });
+        item.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          globalThis.__agyPureLanguage?.togglePinnedProject?.(projectId);
+          if (trigger?.getAttribute('aria-expanded') === 'true') trigger.click();
+          else document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+        });
+        menu.prepend(item);
+      }
+      item.innerHTML = (isPinned ? PIN_FILLED : PIN_OUTLINE) + '<span></span>';
+      item.querySelector('span').textContent = label;
+    }
+
+    const navObs = new MutationObserver(() => scheduleSync());
+    navObs.observe(nav, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'aria-expanded', 'data-index']});
+
+    const menuObs = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.matches?.('[role="menu"]')) enhanceProjectMenu(node);
+          node.querySelectorAll?.('[role="menu"]').forEach(enhanceProjectMenu);
+        }
+      }
+    });
+    menuObs.observe(document.body, {childList: true, subtree: true});
+    syncProjects();
+
+    return {
+      sync() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        syncProjects();
+      },
+      remove() {
+        cancelAnimationFrame(frame);
+        navObs.disconnect();
+        menuObs.disconnect();
+        for (const el of nav.querySelectorAll('.agy-project-pin-btn, .agy-project-pin-badge')) el.remove();
+        for (const el of document.querySelectorAll('[data-agy-project-pin-item]')) el.remove();
+        for (const row of nav.querySelectorAll('[data-index]')) {
+          if (row.style.translate) row.style.translate = '';
+          delete row.dataset.agyProjectPinned;
+        }
+      }
+    };
+  }
   function installFileContextMenu() {
     const isWin = root.dataset.agyPlatform === 'win32';
     const hasVsCode = Boolean(capabilities?.hasVsCode);
@@ -1127,7 +1375,9 @@ function mountSidebar(css, version, localize, capabilities = {}) {
 
   globalThis.__agyPureSidebar = {
     nav, version, wantsAudio, audioFrame, usageRequest: usageUI.usageRequest, setCacheUsage: usageUI.receive,
+    syncPinnedProjects: () => projectPinning?.sync?.(),
     remove() {
+      projectPinning?.remove();
       fileContextMenu?.remove();
       observer.disconnect();
       for (const event of titleEvents) nav.removeEventListener(event, queueTitle);

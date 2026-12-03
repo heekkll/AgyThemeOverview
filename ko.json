@@ -765,7 +765,8 @@
       "Remote only": "원격만",
       "Sign in needed": "로그인 필요",
       "Sign in to finish setting up this plugin.": "로그인하여 플러그인 설정을 완료하세요.",
-      "Disabled. Open the plugin page to finish setup.": "플러그인이 비활성화되었습니다. 플러그인 페이지에서 설정을 완료하세요."
+      "Disabled. Open the plugin page to finish setup.": "플러그인이 비활성화되었습니다. 플러그인 페이지에서 설정을 완료하세요.",
+      "Show in File Explorer": "파일 탐색기에서 표시"
     },
     "settings": {
       "General": "일반",
@@ -1298,7 +1299,8 @@
       "Copy File Name": "복사 파일 이름",
       "Copy Relative Path": "복사 상대 경로",
       "Maximize Width": "폭을 극화",
-      "Minimize Width": "Minimize 폭"
+      "Minimize Width": "Minimize 폭",
+      "Show in File Explorer": "파일 탐색기에서 표시"
     },
     "hints": {
       "Create a project on this computer or remotely.": "이 컴퓨터 또는 원격으로 프로젝트에 프로젝트를 만듭니다.",
@@ -1665,6 +1667,8 @@
     "font.misans": "모던 (MiSans)",
     "font.noto": "Noto Sans SC",
     "font.wenkai": "LXGW WenKai",
-    "font.macos": "기본 macOS (SF Pro + PingFang)"
+    "font.macos": "기본 macOS (SF Pro + PingFang)",
+    "project.pin": "프로젝트 고정",
+    "project.unpin": "프로젝트 고정 해제"
   }
 }
