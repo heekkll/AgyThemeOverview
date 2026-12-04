@@ -2,7 +2,7 @@
 
 基于开源项目 [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)（MIT License）打造的 **Windows 完整适配 + 真实 Codex 配色 + 文件右键菜单增强版**，同时兼容 macOS，无侵入、零修改 Antigravity 应用本体。
 
-当前版本 **`v0.5.8`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，新增侧栏项目置顶、可切换中英一体化字体方案、统一行内标签排版与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
+当前版本 **`v0.5.9`**（已同步合并上游 `imhanjie/agy-theme-pure@v0.5.5` 全部交互与视觉升级，新增侧栏项目置顶、可切换中英一体化字体方案、统一行内标签排版与一键字体安装器），已验证适配 **Antigravity 2.35.2 / 2.36.0**。
 
 ---
 

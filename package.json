@@ -1,6 +1,6 @@
 {
   "name": "agy-theme-pure",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "macOS 与 Windows 版 Antigravity 桌面工作台明暗主题（Codex 风格）与多语言界面本地化加载器",
   "private": true,
   "type": "module",

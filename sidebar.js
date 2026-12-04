@@ -860,7 +860,9 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     }
 
     function nativeY(row) {
-      const m = /translateY\(\s*(-?\d+(?:\.\d+)?)px\s*\)/.exec(row.style.transform || '');
+      const tf = row.style.transform || '';
+      if (!tf || tf === 'none') return 0;
+      const m = /translateY\(\s*(-?\d+(?:\.\d+)?)px\s*\)/.exec(tf);
       return m ? parseFloat(m[1]) : NaN;
     }
 
@@ -878,11 +880,15 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       applying = true;
       try {
         const pinned = getPinned();
+        const allNavRows = [...nav.querySelectorAll('[data-index]')];
+        const shifted = new Set();
         const headers = [...nav.querySelectorAll('[data-testid="project-header"]')];
+        const headerRows = new Set();
         for (const header of headers) {
           const row = header.closest('[data-index]');
           const projectId = row?.dataset.sidebarSectionDropId;
           if (!projectId) continue;
+          headerRows.add(row);
           const isPinned = pinned.includes(projectId);
           if (isPinned) {
             if (row.dataset.agyProjectPinned !== 'true') row.dataset.agyProjectPinned = 'true';
@@ -937,77 +943,86 @@ function mountSidebar(css, version, localize, capabilities = {}) {
           }
         }
 
+        // Clean stale pinned attributes on recycled rows that are no longer project headers.
+        for (const row of allNavRows) {
+          if (!headerRows.has(row) && row.hasAttribute('data-agy-project-pinned')) {
+            delete row.dataset.agyProjectPinned;
+          }
+        }
+
         // Reorder contiguous project groups visually via CSS translate (composes with React transform).
         const firstRow = headers[0]?.closest('[data-index]');
         const list = firstRow?.parentElement;
-        if (!list) return;
-        const rows = [...list.children]
-          .filter(el => el.hasAttribute('data-index'))
-          .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
-        const groups = [];
-        let current = null;
-        for (let i = 0; i < rows.length; i++) {
-          const row = rows[i];
-          const header = row.querySelector('[data-testid="project-header"]');
-          const dropId = row.dataset.sidebarSectionDropId;
-          if (header && dropId) {
-            if (current) {
+        if (list) {
+          const rows = [...list.children]
+            .filter(el => el.hasAttribute('data-index'))
+            .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+          const groups = [];
+          let current = null;
+          for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const header = row.querySelector('[data-testid="project-header"]');
+            const dropId = row.dataset.sidebarSectionDropId;
+            if (header && dropId) {
+              if (current) {
+                current.nativeBottom = nativeY(row);
+                current = null;
+              }
+              const top = nativeY(row);
+              if (!Number.isFinite(top)) continue;
+              current = {id: dropId, rows: [row], nativeTop: top, nativeBottom: NaN};
+              groups.push(current);
+              continue;
+            }
+            if (!current) continue;
+            if (row.querySelector('[data-testid="section-header"]') || isSpacerRow(row)) {
               current.nativeBottom = nativeY(row);
               current = null;
+              continue;
             }
-            const top = nativeY(row);
-            if (!Number.isFinite(top)) continue;
-            current = {id: dropId, rows: [row], nativeTop: top, nativeBottom: NaN};
-            groups.push(current);
-            continue;
+            current.rows.push(row);
           }
-          if (!current) continue;
-          if (row.querySelector('[data-testid="section-header"]') || isSpacerRow(row)) {
-            current.nativeBottom = nativeY(row);
-            current = null;
-            continue;
+          if (current) {
+            const last = current.rows[current.rows.length - 1];
+            const lastIdx = rows.indexOf(last);
+            const next = rows[lastIdx + 1];
+            const nextTop = next ? nativeY(next) : NaN;
+            current.nativeBottom = Number.isFinite(nextTop)
+              ? nextTop
+              : nativeY(last) + Math.round(last.getBoundingClientRect().height);
           }
-          current.rows.push(row);
-        }
-        if (current) {
-          const last = current.rows[current.rows.length - 1];
-          const lastIdx = rows.indexOf(last);
-          const next = rows[lastIdx + 1];
-          const nextTop = next ? nativeY(next) : NaN;
-          current.nativeBottom = Number.isFinite(nextTop)
-            ? nextTop
-            : nativeY(last) + Math.round(last.getBoundingClientRect().height);
+
+          let contiguous = groups.length > 1;
+          for (const g of groups) {
+            g.height = Math.round(g.nativeBottom - g.nativeTop);
+            if (!Number.isFinite(g.height) || g.height <= 0) contiguous = false;
+          }
+          for (let i = 0; contiguous && i < groups.length - 1; i++) {
+            if (Math.abs(groups[i].nativeBottom - groups[i + 1].nativeTop) > 4) contiguous = false;
+          }
+
+          const hasActivePin = contiguous && groups.some(g => pinned.includes(g.id));
+          if (hasActivePin) {
+            const rank = id => {
+              const idx = pinned.indexOf(id);
+              return idx === -1 ? Infinity : idx;
+            };
+            const ordered = [...groups].sort((a, b) => rank(a.id) - rank(b.id));
+            let cursor = groups[0].nativeTop;
+            for (const g of ordered) {
+              const delta = Math.round(cursor - g.nativeTop);
+              const value = delta ? `0 ${delta}px` : '';
+              for (const row of g.rows) {
+                shifted.add(row);
+                if (row.style.translate !== value) row.style.translate = value;
+              }
+              cursor += g.height;
+            }
+          }
         }
 
-        const shifted = new Set();
-        let contiguous = groups.length > 1;
-        for (const g of groups) {
-          g.height = Math.round(g.nativeBottom - g.nativeTop);
-          if (!Number.isFinite(g.height) || g.height <= 0) contiguous = false;
-        }
-        for (let i = 0; contiguous && i < groups.length - 1; i++) {
-          if (Math.abs(groups[i].nativeBottom - groups[i + 1].nativeTop) > 4) contiguous = false;
-        }
-
-        const hasActivePin = contiguous && groups.some(g => pinned.includes(g.id));
-        if (hasActivePin) {
-          const rank = id => {
-            const idx = pinned.indexOf(id);
-            return idx === -1 ? Infinity : idx;
-          };
-          const ordered = [...groups].sort((a, b) => rank(a.id) - rank(b.id));
-          let cursor = groups[0].nativeTop;
-          for (const g of ordered) {
-            const delta = Math.round(cursor - g.nativeTop);
-            const value = delta ? `0 ${delta}px` : '';
-            for (const row of g.rows) {
-              shifted.add(row);
-              if (row.style.translate !== value) row.style.translate = value;
-            }
-            cursor += g.height;
-          }
-        }
-        for (const row of rows) {
+        // Always clear stale translate offsets on all non-shifted rows (including when switching to Status/Idle view).
+        for (const row of allNavRows) {
           if (!shifted.has(row) && row.style.translate) row.style.translate = '';
         }
       } finally {
