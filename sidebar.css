@@ -507,8 +507,8 @@
       display: inline-flex;
       align-items: center;
       margin-inline-start: 4px;
-      color: var(--agy-muted);
-      opacity: 0.85;
+      color: light-dark(#2b7fd9, #7cc4fa);
+      opacity: 0.95;
       flex-shrink: 0;
       transform: rotate(35deg);
     }
@@ -518,7 +518,7 @@
       flex-shrink: 0;
     }
     .agy-project-pin-btn[data-pinned="true"] {
-      color: var(--agy-ink) !important;
+      color: light-dark(#2b7fd9, #7cc4fa) !important;
     }
     .agy-project-fold-exit {
       position: absolute;
