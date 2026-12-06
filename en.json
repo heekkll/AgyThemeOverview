@@ -1669,6 +1669,12 @@
     "font.wenkai": "LXGW WenKai",
     "font.macos": "Native macOS (SF Pro + PingFang)",
     "project.pin": "Pin project",
-    "project.unpin": "Unpin project"
+    "project.unpin": "Unpin project",
+    "settings.sidebarStyle": "Sidebar folder style",
+    "sidebarStyle.amber": "Warm Amber + Tree Indent",
+    "sidebarStyle.glacier": "Glacier Blue + Tree Indent",
+    "sidebarStyle.card": "Minimal Card + Tree Indent",
+    "sidebarStyle.gold": "Warm Gold + Cool Gray",
+    "sidebarStyle.plain": "Native Flat"
   }
 }

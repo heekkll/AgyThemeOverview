@@ -30,10 +30,10 @@ test('first launch uses only the first OS language, with English as the fallback
 
 test('legacy preferences keep the language and use the current appearance defaults', () => {
   assert.deepEqual(normalizePreference({locale: 'en', time: 9}), {
-    locale: 'en', palette: 'classic', font: 'system', pinnedProjects: [], smoothing: true, composerGlow: true, showContextUsage: true, showGeminiQuota: true, audioVisualizer: false, autoCheckUpdates: true, time: 9
+    locale: 'en', palette: 'classic', font: 'system', sidebarStyle: 'amber', pinnedProjects: [], smoothing: true, composerGlow: true, showContextUsage: true, showGeminiQuota: true, audioVisualizer: false, autoCheckUpdates: true, time: 9
   });
   assert.equal(normalizePreference({locale: 'zh-TW', time: 9}).locale, 'zh-TW');
-  const classic = {locale: 'zh-CN', palette: 'classic', font: 'system', pinnedProjects: [], smoothing: false, composerGlow: false, audioVisualizer: false, autoCheckUpdates: true, time: 10};
+  const classic = {locale: 'zh-CN', palette: 'classic', font: 'system', sidebarStyle: 'amber', pinnedProjects: [], smoothing: false, composerGlow: false, audioVisualizer: false, autoCheckUpdates: true, time: 10};
   assert.deepEqual(normalizePreference(classic), {...classic, showContextUsage: true, showGeminiQuota: true});
   assert.deepEqual(normalizePreference({...classic, showContextUsage: false}), {...classic, showContextUsage: false, showGeminiQuota: true});
   assert.deepEqual(normalizePreference({...classic, showGeminiQuota: false}), {...classic, showContextUsage: true, showGeminiQuota: false});
@@ -50,6 +50,10 @@ test('legacy preferences keep the language and use the current appearance defaul
     assert.equal(normalizePreference({...classic, font}).font, font);
   }
   assert.equal(normalizePreference({...classic, font: 'unknown'}), null);
+  for (const sidebarStyle of ['amber', 'glacier', 'card', 'gold', 'plain']) {
+    assert.equal(normalizePreference({...classic, sidebarStyle}).sidebarStyle, sidebarStyle);
+  }
+  assert.equal(normalizePreference({...classic, sidebarStyle: 'unknown'}), null);
   assert.deepEqual(normalizePreference({...classic, pinnedProjects: ['p1', 'p2', 'p1']}).pinnedProjects, ['p1', 'p2']);
   assert.equal(normalizePreference({...classic, pinnedProjects: 'p1'}), null);
   assert.equal(normalizePreference({...classic, pinnedProjects: ['']}), null);

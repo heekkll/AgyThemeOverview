@@ -1669,6 +1669,12 @@
     "font.wenkai": "LXGW WenKai",
     "font.macos": "ネイティブ macOS（SF Pro + PingFang）",
     "project.pin": "プロジェクトを固定",
-    "project.unpin": "プロジェクトの固定を解除"
+    "project.unpin": "プロジェクトの固定を解除",
+    "settings.sidebarStyle": "サイドバー階層スタイル",
+    "sidebarStyle.amber": "ウォームアンバー + 階層インデント",
+    "sidebarStyle.glacier": "グレイシャーブルー",
+    "sidebarStyle.card": "ミニマルカード",
+    "sidebarStyle.gold": "ウォームゴールド + クールグレー",
+    "sidebarStyle.plain": "標準フラット"
   }
 }

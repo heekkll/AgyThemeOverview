@@ -398,7 +398,7 @@ try {
         if (state.version !== source.version || !state.sidebarReady) {
           if (!await session.evaluate(source.source)) continue;
         } else if (state.preference?.time < preference.time || (state.preference?.time === preference.time &&
-          (['locale', 'palette', 'font', 'smoothing', 'composerGlow', 'showContextUsage', 'showGeminiQuota', 'audioVisualizer', 'autoCheckUpdates'].some(key => state.preference[key] !== preference[key]) ||
+          (['locale', 'palette', 'font', 'sidebarStyle', 'smoothing', 'composerGlow', 'showContextUsage', 'showGeminiQuota', 'audioVisualizer', 'autoCheckUpdates'].some(key => state.preference[key] !== preference[key]) ||
            JSON.stringify(state.preference.pinnedProjects) !== JSON.stringify(preference.pinnedProjects)))) {
           await session.evaluate(`globalThis.__agyPureLanguage.sync(${JSON.stringify(preference)})`);
         }

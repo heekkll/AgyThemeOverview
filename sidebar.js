@@ -951,6 +951,8 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         }
 
         // Reorder contiguous project groups visually via CSS translate (composes with React transform).
+        const childRows = new Set();
+        const moreRows = new Set();
         const firstRow = headers[0]?.closest('[data-index]');
         const list = firstRow?.parentElement;
         if (list) {
@@ -981,6 +983,8 @@ function mountSidebar(css, version, localize, capabilities = {}) {
               continue;
             }
             current.rows.push(row);
+            if (row.querySelector('.agy-sidebar-row')) childRows.add(row);
+            else if (row.querySelector('button')) moreRows.add(row);
           }
           if (current) {
             const last = current.rows[current.rows.length - 1];
@@ -1021,8 +1025,18 @@ function mountSidebar(css, version, localize, capabilities = {}) {
           }
         }
 
-        // Always clear stale translate offsets on all non-shifted rows (including when switching to Status/Idle view).
+        // Always sync project-child markers and clear stale translate offsets on all rows.
         for (const row of allNavRows) {
+          if (childRows.has(row)) {
+            if (row.dataset.agyProjectChild !== 'true') row.dataset.agyProjectChild = 'true';
+          } else if (row.hasAttribute('data-agy-project-child')) {
+            delete row.dataset.agyProjectChild;
+          }
+          if (moreRows.has(row)) {
+            if (row.dataset.agyProjectMore !== 'true') row.dataset.agyProjectMore = 'true';
+          } else if (row.hasAttribute('data-agy-project-more')) {
+            delete row.dataset.agyProjectMore;
+          }
           if (!shifted.has(row) && row.style.translate) row.style.translate = '';
         }
       } finally {
@@ -1101,6 +1115,8 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         for (const row of nav.querySelectorAll('[data-index]')) {
           if (row.style.translate) row.style.translate = '';
           delete row.dataset.agyProjectPinned;
+          delete row.dataset.agyProjectChild;
+          delete row.dataset.agyProjectMore;
         }
       }
     };

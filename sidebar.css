@@ -23,6 +23,73 @@
   --agy-ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "SF Pro Display", "SF Pro", "PingFang TC", "Hiragino Sans", "HarmonyOS Sans SC", "Inter", "Microsoft YaHei UI", sans-serif;
 }
 
+/* Selectable sidebar folder-vs-conversation visual hierarchy schemes. */
+:root[data-agy-pure-sidebar][data-agy-sidebar-style="amber"] {
+  --agy-folder-icon: light-dark(#c27d24, #e0b06a);
+  --agy-folder-text: light-dark(#16181d, #f0f0f0);
+  --agy-folder-bg: var(--agy-paper);
+  --agy-child-text: light-dark(#525862, #a2a2a2);
+  --agy-tree-guide: light-dark(rgba(0, 0, 0, 0.11), rgba(255, 255, 255, 0.09));
+}
+:root[data-agy-pure-sidebar][data-agy-sidebar-style="glacier"] {
+  --agy-folder-icon: light-dark(#2b7fd9, #7cc4fa);
+  --agy-folder-text: light-dark(#153b66, #e4f1ff);
+  --agy-folder-bg: var(--agy-paper);
+  --agy-child-text: light-dark(#57606a, #9da3ac);
+  --agy-tree-guide: light-dark(rgba(43, 127, 217, 0.22), rgba(124, 196, 250, 0.18));
+}
+:root[data-agy-pure-sidebar][data-agy-sidebar-style="card"] {
+  --agy-folder-icon: light-dark(#4b5563, #d4d4d4);
+  --agy-folder-text: light-dark(#111827, #f2f2f2);
+  --agy-folder-bg: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
+  --agy-child-text: light-dark(#5b626d, #9a9a9a);
+  --agy-tree-guide: light-dark(rgba(0, 0, 0, 0.10), rgba(255, 255, 255, 0.09));
+}
+:root[data-agy-pure-sidebar][data-agy-sidebar-style="gold"] {
+  --agy-folder-icon: light-dark(#b87314, #e5b567);
+  --agy-folder-text: light-dark(#3a2810, #f3e5cc);
+  --agy-folder-bg: light-dark(rgba(184, 115, 20, 0.07), rgba(229, 181, 103, 0.065));
+  --agy-child-text: light-dark(#5c6470, #98a0ac);
+  --agy-tree-guide: light-dark(rgba(184, 115, 20, 0.22), rgba(229, 181, 103, 0.20));
+}
+
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-testid="project-header"] {
+  color: var(--agy-folder-text) !important;
+  font-weight: 600 !important;
+  background-color: var(--agy-folder-bg) !important;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-testid="project-header"]:hover {
+  background-color: var(--agy-hover) !important;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-testid="project-header"]:is([aria-current="page"], [aria-selected="true"], [data-selected="true"]) {
+  background: var(--agy-selected) !important;
+  color: var(--agy-ink) !important;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-testid="project-header"] [data-testid="project-header-icon"] svg {
+  color: var(--agy-folder-icon) !important;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-index][data-agy-project-child="true"]::before {
+  content: "";
+  position: absolute;
+  left: 15.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--agy-tree-guide);
+  pointer-events: none;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-index][data-agy-project-child="true"] .agy-sidebar-row {
+  margin-inline-start: 22px;
+  width: calc(100% - 22px) !important;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-index][data-agy-project-child="true"] .agy-sidebar-row:not([data-selected="true"]):not(:hover) {
+  color: var(--agy-child-text) !important;
+}
+html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style="plain"]) [data-testid="sidebar-split"] [role="navigation"] [data-index][data-agy-project-more="true"] {
+  padding-inline-start: 22px;
+  box-sizing: border-box;
+}
+
 /* The host redeclares its font tokens on body and on Google Sans text runs. */
 :root[data-agy-pure-sidebar] :is(body, .font-sans, .settings-modal-container) {
   --font-sans: var(--agy-ui-font);

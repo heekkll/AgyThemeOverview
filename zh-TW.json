@@ -1669,6 +1669,12 @@
     "font.wenkai": "霞鶩文楷（LXGW WenKai）",
     "font.macos": "原生 macOS（SF Pro + 蘋方）",
     "project.pin": "釘選專案",
-    "project.unpin": "取消釘選專案"
+    "project.unpin": "取消釘選專案",
+    "settings.sidebarStyle": "側邊欄層級樣式",
+    "sidebarStyle.amber": "暖琥珀圖示 + 層級縮排",
+    "sidebarStyle.glacier": "冰川淺藍系",
+    "sidebarStyle.card": "極簡微底色卡片",
+    "sidebarStyle.gold": "暖金專案 + 冷灰對話",
+    "sidebarStyle.plain": "原生扁平"
   }
 }
