@@ -19,6 +19,7 @@ import {
   isNodeProcessAlive,
   isSupportedPlatform,
   isWindows,
+  isWorkbenchPage,
   launchAntigravityApp,
   logFilePath,
   patchWindowsShortcuts,
@@ -27,7 +28,7 @@ import {
   startWindowsDetachedHidden
 } from './platform.mjs';
 
-export const VERIFIED_APP_VERSIONS = ['2.35.2', '2.36.0'];
+export const VERIFIED_APP_VERSIONS = ['2.35.2', '2.36.0', '2.38.0', '2.40.0'];
 export const VERIFIED_APP_VERSION = VERIFIED_APP_VERSIONS.at(-1);
 export const SERVICE_LABEL = 'com.agy-theme-pure.agent';
 export const WINDOWS_RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
@@ -226,17 +227,7 @@ async function probeDebugPages() {
       redirect: 'error'
     });
     if (!response.ok) return { ok: false, port, reason: `HTTP ${response.status}` };
-    const targets = (await response.json()).filter(page => {
-      if (page.type !== 'page' || !page.webSocketDebuggerUrl) return false;
-      try {
-        const origin = new URL(page.url);
-        const ws = new URL(page.webSocketDebuggerUrl);
-        return origin.protocol === 'https:' && origin.hostname === '127.0.0.1' &&
-          ws.protocol === 'ws:' && ['localhost', '127.0.0.1'].includes(ws.hostname) && +ws.port === port;
-      } catch {
-        return false;
-      }
-    });
+    const targets = (await response.json()).filter(page => isWorkbenchPage(page, port));
     return { ok: true, port, count: targets.length };
   } catch (error) {
     return { ok: false, reason: error.code === 'ENOENT' ? '未检测到调试端口（应用未以调试模式启动）' : (error.code ?? error.message) };

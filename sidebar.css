@@ -303,9 +303,9 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       padding: 0 8px;
       border: 0;
       border-radius: 10px;
-      box-shadow: none;
+      box-shadow: none !important;
       color: var(--agy-text);
-      background: transparent;
+      background: transparent !important;
       font: var(--agy-sidebar-font);
     }
     [data-testid="new-conversation-button"] > :first-child:is(svg,span:has(> svg)) {
@@ -313,7 +313,7 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       background-color: currentColor;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5H4a2 2 0 0 0-2 2V12a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2V8M6.2 9.9l.45-2.4L12 2.2a1.25 1.25 0 0 1 1.8 1.75L8.5 9.3z'/%3E%3C/svg%3E") center / contain no-repeat;
     }
-    [data-testid="new-conversation-button"]:hover { background: var(--agy-selected); }
+    [data-testid="new-conversation-button"]:is(:hover, :focus-visible) { background: var(--agy-hover) !important; }
     /* Use the existing navigation links as rail icons, with their accessible names intact. */
     :is([data-testid="automations-button"], [href$="/customizations"], [data-testid="settings-button"]) {
       position: absolute !important;
@@ -1151,12 +1151,15 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       max-width: 40%;
       padding-inline: 7px !important;
       gap: 0;
-      color: var(--agy-caption, var(--agy-muted));
+      color: var(--agy-text);
     }
     [data-testid="permissions-selector-trigger"] > :not(span:nth-child(2)),
     [data-testid="model-selector-trigger"] > svg:last-child { display: none; }
     [data-testid="permissions-selector-trigger"] > span:nth-child(2) {
       display: block;
+      /* 2.40 trims to Latin cap height, which clips CJK glyphs inside the ellipsis box. */
+      text-box-trim: none;
+      margin-block: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -1205,7 +1208,7 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
   }
 
   @scope (html[data-agy-pure-sidebar]) {
-    button:is([data-testid="send-button"], [data-testid="side-question-reply-send"], [data-testid="input-cancel-button"]) {
+    button:is([data-testid="send-button"], [data-testid="side-question-reply-send"], [data-testid="input-cancel-button"], .agy-stop-button) {
       box-sizing: border-box;
       width: 28px;
       height: 28px;
@@ -1214,13 +1217,13 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       display: inline-grid;
       place-items: center;
     }
-    button:is([data-testid="send-button"], [data-testid="side-question-reply-send"], [data-testid="input-cancel-button"]):enabled {
+    button:is([data-testid="send-button"], [data-testid="side-question-reply-send"], [data-testid="input-cancel-button"], .agy-stop-button):enabled {
       background: var(--agy-action-fill, var(--agy-ink));
       color: var(--agy-action-ink, var(--agy-canvas));
       border-color: transparent;
       box-shadow: none !important;
     }
-    button:is([data-testid="send-button"], [data-testid="side-question-reply-send"], [data-testid="input-cancel-button"]):focus-visible {
+    button:is([data-testid="send-button"], [data-testid="side-question-reply-send"], [data-testid="input-cancel-button"], .agy-stop-button):focus-visible {
       outline: 2px solid var(--agy-ink);
       outline-offset: 2px;
     }
@@ -1232,7 +1235,7 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13.5v-11m-4.6 4.6L8 2.5l4.6 4.6' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
     }
     button:is([data-testid="send-button"], [data-testid="side-question-reply-send"]) > svg > path { visibility: hidden; }
-    button[data-testid="input-cancel-button"] > div {
+    button:is([data-testid="input-cancel-button"], .agy-stop-button) > :is(div, span[aria-hidden="true"]) {
       width: 9px;
       height: 9px;
       border-radius: 1.5px;

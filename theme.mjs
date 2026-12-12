@@ -9,7 +9,7 @@ import WebSocket from 'ws';
 import {fileURLToPath} from 'node:url';
 import {appDir, installRoot, migratePreferences, preferencesPath} from './deployment.mjs';
 import {ensureWinFileHelper, executeFileAction, getFileMenuCapabilities} from './file-actions.mjs';
-import {devToolsPortFile, isNodeProcessAlive, isSupportedPlatform, launchAntigravityApp, samePath} from './platform.mjs';
+import {devToolsPortFile, isNodeProcessAlive, isSupportedPlatform, isWorkbenchPage, launchAntigravityApp, samePath} from './platform.mjs';
 import {applyRelease, automaticUpdateChecks, checkRelease} from './updater.mjs';
 import {createSessionUsageReader} from './session-usage.mjs';
 import {createAudioMeter} from './audio-meter.mjs';
@@ -99,18 +99,13 @@ async function pages() {
     signal: AbortSignal.timeout(1800), redirect: 'error'
   });
   if (!response.ok) throw Error('调试端口尚未就绪');
-  return (await response.json()).filter(page => {
-    if (page.type !== 'page' || !page.webSocketDebuggerUrl) return false;
-    const origin = new URL(page.url);
-    const ws = new URL(page.webSocketDebuggerUrl);
-    return origin.protocol === 'https:' && origin.hostname === '127.0.0.1' &&
-      ws.protocol === 'ws:' && ['localhost', '127.0.0.1'].includes(ws.hostname) && +ws.port === port;
-  });
+  return (await response.json()).filter(page => isWorkbenchPage(page, port));
 }
 
 async function renderer(page) {
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   const pending = new Map();
+  const origin = new URL(page.url).origin;
   const workbenchResource = new URL('/main.js', page.url).href;
   let workbenchResourceSeen = false;
   let next = 0;
@@ -130,7 +125,7 @@ async function renderer(page) {
         .catch(error => report('工作台默认配色和菜单翻译加载失败：' + error.message));
     }
     if (msg.method === 'Runtime.executionContextCreated' && event.context.auxData?.isDefault &&
-        event.context.auxData.frameId === frameId && event.context.origin === new URL(page.url).origin)
+        event.context.auxData.frameId === frameId && event.context.origin === origin)
       mainContext = event.context.id;
     if (msg.method === 'Runtime.executionContextsCleared' ||
         (msg.method === 'Runtime.executionContextDestroyed' && event.executionContextId === mainContext))
@@ -214,7 +209,7 @@ async function renderer(page) {
     } catch { /* the card or its window may have closed during the read */ }
     finally { readingUsage = false; }
   }
-  return { socket, close, evaluate, sendAudio, refreshUsage, audioWanted: false,
+  return { origin, socket, close, evaluate, sendAudio, refreshUsage, audioWanted: false,
     async reloadNewWindow() {
       if (!workbenchResourceSeen) await command('Page.reload', {ignoreCache:true});
     }
@@ -369,9 +364,11 @@ try {
       });
       if (targets.length) await reopenGuard?.connected();
       const source = await bundle();
-      const urls = new Set(targets.map(page => page.webSocketDebuggerUrl));
+      // Antigravity can restart its local server on a new port in the same window.
+      // Reconnect so the /main.js hook and native bindings use the new origin.
+      const origins = new Map(targets.map(page => [page.webSocketDebuggerUrl, new URL(page.url).origin]));
       for (const [url, session] of sessions) {
-        if (!urls.has(url) || session.socket.readyState !== WebSocket.OPEN) {
+        if (origins.get(url) !== session.origin || session.socket.readyState !== WebSocket.OPEN) {
           session.close();
           sessions.delete(url);
         }

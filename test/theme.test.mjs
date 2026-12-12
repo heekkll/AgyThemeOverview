@@ -8,6 +8,54 @@ import { patchWorkbenchScript, themeWorkbenchScript } from '../workbench-resourc
 import { escapeXml, isSupportedNodeVersion, renderHiddenVbs, renderLaunchAgentPlist } from '../install.mjs';
 import { ensureWinFileHelper, getFileMenuCapabilities, parseFileTarget } from '../file-actions.mjs';
 import { runFile } from '../deployment.mjs';
+import { isWorkbenchPage } from '../platform.mjs';
+
+test('workbench discovery accepts 2.40 HTTP and legacy HTTPS on the active local debugger', () => {
+  const page = {
+    type: 'page', url: 'http://127.0.0.1:51685/',
+    webSocketDebuggerUrl: 'ws://127.0.0.1:51682/devtools/page/example'
+  };
+  const matches = overrides => isWorkbenchPage({...page, ...overrides}, 51682);
+  assert.equal(matches({}), true);
+  assert.equal(matches({url: 'http://127.0.0.1:51685/c/abc-123?project=example'}), true);
+  assert.equal(matches({url: 'http://127.0.0.1:51685/c/abc+xyz'}), true);
+  assert.equal(matches({url: 'https://127.0.0.1:51685/', webSocketDebuggerUrl: 'ws://localhost:51682/devtools/page/example'}), true);
+  assert.equal(matches({type: 'worker'}), false);
+  for (const url of ['', 'about:blank', 'data:text/html,', 'http://127.0.0.1/', 'http://127.0.0.1:51685/preview',
+    'http://127.0.0.1:51685/plugins-preview', 'http://127.0.0.1:51685/terminal-standalone', 'http://127.0.0.1:51685/artifact',
+    'http://127.0.0.1.example.org:51685/', 'https://example.org/', 'http://user@127.0.0.1:51685/']) {
+    assert.equal(matches({url}), false, url);
+  }
+  for (const webSocketDebuggerUrl of [undefined, 'invalid', 'ws://127.0.0.1:51685/', 'ws://example.org:51682/', 'http://localhost:51682/']) {
+    assert.equal(matches({webSocketDebuggerUrl}), false, webSocketDebuggerUrl);
+  }
+});
+
+test('2.40.0 applies default backgrounds only through the verified preset helper', () => {
+  const helper = 'function B_(a,b){return F3c[a].includes(b??"")}';
+  const apply = 'p=B_(l,o_[l])?u4c(b,l):b??{};L4c(h,k,r,p);';
+  const source = [
+    'const D3c={background:"#FFFFFF",foreground:"#0A0A0C",primary:"#2F75C3"},E3c={background:"#070708",foreground:"#FFFFFF",primary:"#2F71E3"};',
+    helper, 'let p,h,k,r;', apply
+  ].join('\n');
+  const patched = patchWorkbenchScript(source, 'sage');
+  assert.equal(patched.darkPresetPatched, true);
+  const render = new Function('F3c', 'o_', 'l', 'b', 'u4c', 'L4c', patched.body);
+  for (const [mode, preset, override, expected] of [
+    ['light', undefined, {}, '#f3f8f1'],
+    ['dark', 'Default Dark', {}, '#142019'],
+    ['dark', 'Default Dark', {background: '#123456'}, '#123456'],
+    ['dark', 'Legacy Dark', {}, undefined]
+  ]) {
+    let applied;
+    render({[mode]: ['', 'Default Dark']}, {[mode]: preset}, mode, override, value => value,
+      (_host, _key, _variant, values) => { applied = values; });
+    assert.equal(applied.background, expected);
+  }
+  for (const unknown of [source.replace(helper, ''), source.replace('function B_', 'function C_'), source + apply, source + helper]) {
+    assert.equal(patchWorkbenchScript(unknown).body, unknown);
+  }
+});
 
 test('first launch uses only the first OS language, with English as the fallback', () => {
   for (const language of ['zh', 'zh-Hans-CN', 'zh-Hans-TW', 'zh-CN', 'yue-Hans']) {

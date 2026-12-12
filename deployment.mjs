@@ -1,7 +1,7 @@
 import {pluginError} from './i18n.mjs';
 // Installed code and user settings have separate lifetimes.
 import {constants} from 'node:fs';
-import {copyFile, cp, mkdir, mkdtemp, readFile, rename, rm, stat, unlink, writeFile} from 'node:fs/promises';
+import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, unlink, writeFile} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {execFile} from 'node:child_process';
@@ -89,8 +89,22 @@ export async function stageAndReplace(root, version, populate) {
     }
     // Load the runtime imports and verify the entry point before replacing anything.
     await runFile(process.execPath, [join(next, 'theme.mjs'), '--help'], {cwd: next, timeout: 8000});
-    await retryOnWinBusy(() => rm(join(root, 'app'), {recursive: true, force: true}));
-    await retryOnWinBusy(() => rename(next, join(root, 'app')));
+    const target = join(root, 'app');
+    try {
+      await retryOnWinBusy(() => rm(target, {recursive: true, force: true}));
+      await retryOnWinBusy(() => rename(next, target));
+    } catch (error) {
+      if (!isWindows || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) throw error;
+      // On Windows, an open Explorer tab or terminal CWD can lock the `app` directory handle
+      // itself even when every file inside it is replaceable. Sync the directory contents in place.
+      const keep = new Set(await readdir(next));
+      for (const entry of await readdir(target).catch(() => [])) {
+        if (!keep.has(entry)) {
+          await retryOnWinBusy(() => rm(join(target, entry), {recursive: true, force: true}));
+        }
+      }
+      await retryOnWinBusy(() => cp(next, target, {recursive: true, force: true}));
+    }
   } finally {
     await rm(stage, {recursive: true, force: true}).catch(() => {});
   }
