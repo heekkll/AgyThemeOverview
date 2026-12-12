@@ -705,13 +705,13 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       pointer-events: none;
       padding: 0 !important;
     }
-    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) {
+    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) {
       position: absolute !important;
       top: 9px;
     }
-    [data-testid="app-icon-new-conversation-button"] {
+    :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"]) {
       left: calc((var(--agy-rail) - 28px) / 2);
-      margin: 0;
+      margin: 0 !important;
     }
     [data-testid="sidebar-toggle"] { left: var(--agy-sidebar-toggle-left, 90px); }
     :is([data-agy-history="back"],[aria-label="Go Back"]) { right: 45px; }
@@ -720,11 +720,11 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
   }
 
   @scope (html[data-agy-pure-sidebar] .agy-inset-shell > .absolute.top-0.left-0:has([data-testid="sidebar-search-button"])) {
-    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) {
+    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) {
       position: relative;
       width: 28px;
       height: 28px;
-      padding: 0;
+      padding: 0 !important;
       display: grid;
       place-items: center;
       pointer-events: auto;
@@ -735,8 +735,8 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       color: var(--agy-muted);
     }
     @media (forced-colors: none) {
-      [data-testid="app-icon-new-conversation-button"] > svg { display: none; }
-      [data-testid="app-icon-new-conversation-button"]::after {
+      :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"]) > svg { display: none; }
+      :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"])::after {
         content: '';
         width: 18px;
         height: 20px;
