@@ -228,13 +228,52 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         <span class="agy-account-email" data-agy-account-identity></span>
       </div>
     </div>
-    <button type="button" class="agy-account-settings" data-action="theme-settings" autofocus>
+    <button type="button" class="agy-account-settings" data-action="account-switch" autofocus>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="m17 11 2 2 4-4"/>
+      </svg><span></span>
+    </button>
+    <button type="button" class="agy-account-settings" data-action="theme-settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M10.2 13.1 18.7 3a1.6 1.6 0 0 1 2.4 2.1l-7.9 10.7z"/>
         <path d="M10.2 13.1c-2.5-.7-4.5.8-4.6 3.2-.1 1.6-.9 2.6-2.4 3.1 2.1 1.3 5.1 1.6 7.4.2 1.6-1 2.5-2.4 2.6-3.8"/>
       </svg><span></span>
     </button>
     <button type="button" class="agy-account-settings" data-action="settings"><span></span></button>`;
+    let pendingAccountObs;
+    let pendingAccountTimer;
+    function clearPendingAccount() {
+      pendingAccountObs?.disconnect();
+      pendingAccountObs = undefined;
+      clearTimeout(pendingAccountTimer);
+      pendingAccountTimer = undefined;
+    }
+    function openAccountSettings() {
+      clearPendingAccount();
+      const existing = document.querySelector('[data-testid="settings-nav-item-Account"]');
+      if (existing) {
+        existing.click();
+        return;
+      }
+      const btn = nativeSettings();
+      if (!btn) return;
+      pendingAccountObs = new MutationObserver(() => {
+        const target = document.querySelector('[data-testid="settings-nav-item-Account"]');
+        if (!target) return;
+        clearPendingAccount();
+        target.click();
+      });
+      pendingAccountObs.observe(document.body, {childList: true, subtree: true});
+      pendingAccountTimer = setTimeout(clearPendingAccount, 3000);
+      btn.click();
+    }
+    const accountSwitch = panel.querySelector('[data-action="account-switch"]');
+    accountSwitch.addEventListener('click', () => {
+      panel.hidePopover();
+      openAccountSettings();
+    });
     const themeSettings = panel.querySelector('[data-action="theme-settings"]');
     themeSettings.addEventListener('click', () => {
       panel.hidePopover();
@@ -253,6 +292,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     const avatars = [avatar, panel.querySelector('.agy-avatar')];
     const name = panel.querySelector('.agy-account-name');
     const email = panel.querySelector('.agy-account-email');
+    const accountSwitchLabel = accountSwitch.querySelector('span');
     const settingsLabel = settings.querySelector('span');
     const themeSettingsLabel = themeSettings.querySelector('span');
     let previousName, previousEmail, previousPhoto, previousLocale;
@@ -266,6 +306,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       button.title = t('account.title');
       button.setAttribute('aria-label', button.title);
       panel.setAttribute('aria-label', button.title);
+      accountSwitchLabel.textContent = t('account.switchAccount');
       settingsLabel.textContent = t('account.settings');
       themeSettingsLabel.textContent = t('account.themeSettings');
       previousName = label;
@@ -293,7 +334,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     renderAccount();
     const unsubscribe = store.subscribe(renderAccount);
     home.after(button, panel);
-    return {render: renderAccount, remove() { unsubscribe(); panel.remove(); button.remove(); }};
+    return {render: renderAccount, remove() { clearPendingAccount(); unsubscribe(); panel.remove(); button.remove(); }};
   }
   const accountMenu = installAccountMenu();
   const navLanguage = new MutationObserver(() => { renderHome(); accountMenu?.render(); });

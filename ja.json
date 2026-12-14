@@ -1675,6 +1675,7 @@
     "sidebarStyle.glacier": "グレイシャーブルー",
     "sidebarStyle.card": "ミニマルカード",
     "sidebarStyle.gold": "ウォームゴールド + クールグレー",
-    "sidebarStyle.plain": "標準フラット"
+    "sidebarStyle.plain": "標準フラット",
+    "account.switchAccount": "アカウントと切替"
   }
 }

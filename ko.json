@@ -1675,6 +1675,7 @@
     "sidebarStyle.glacier": "글레이셔 블루",
     "sidebarStyle.card": "미니멀 카드",
     "sidebarStyle.gold": "웜 골드 + 쿨 그레이",
-    "sidebarStyle.plain": "기본 플랫"
+    "sidebarStyle.plain": "기본 플랫",
+    "account.switchAccount": "계정 및 전환"
   }
 }

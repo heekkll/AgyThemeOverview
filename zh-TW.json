@@ -1675,6 +1675,7 @@
     "sidebarStyle.glacier": "冰川淺藍系",
     "sidebarStyle.card": "極簡微底色卡片",
     "sidebarStyle.gold": "暖金專案 + 冷灰對話",
-    "sidebarStyle.plain": "原生扁平"
+    "sidebarStyle.plain": "原生扁平",
+    "account.switchAccount": "帳號與切換"
   }
 }

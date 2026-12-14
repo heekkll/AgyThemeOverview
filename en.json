@@ -1675,6 +1675,7 @@
     "sidebarStyle.glacier": "Glacier Blue + Tree Indent",
     "sidebarStyle.card": "Minimal Card + Tree Indent",
     "sidebarStyle.gold": "Warm Gold + Cool Gray",
-    "sidebarStyle.plain": "Native Flat"
+    "sidebarStyle.plain": "Native Flat",
+    "account.switchAccount": "Account & switch"
   }
 }
