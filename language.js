@@ -17,10 +17,21 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     const index = new Map(Object.keys(catalogs.en.host[section]).map(source => [normalize(source), source]));
     return {has: key => index.has(key), get: key => dictionary[section][index.get(key)]};
   };
+  const dateFormatters = new Map();
+  function formatDate(locale, cacheId, options, value) {
+    const cacheKey = (locale || 'en') + '|' + cacheId;
+    let formatter = dateFormatters.get(cacheKey);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale || 'en', options);
+      dateFormatters.set(cacheKey, formatter);
+    }
+    return formatter.format(value);
+  }
   const common = lookup('ui');
   const pickerDescription = '[data-mention-menu] [data-testid=menu-option-description]';
   const queuedMessages = lookup('queuedMessages');
   const overview = lookup('overview');
+  const fork = lookup('fork');
   const review = lookup('review');
   const feedbackConfirmation = lookup('feedbackConfirmation');
   const settings = lookup('settings');
@@ -34,13 +45,14 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
 
   const settingPage = '.settings-modal-container';
   const archiveToast = '[data-testid="toast-notification"][data-notification-tag^="archive-conversation-"]';
+  const forkToast = '[data-testid="toast-notification"][data-notification-tag^="conversation-fork-"]';
   const archiveText = lookup('archiveNotification');
   // The 2.40 tab surface also contains connection UI. Skip only the live terminal.
   const terminalOutput = '[data-testid=terminal-surface],[data-testid=terminal-active]';
   const excluded = [
     'script', 'style', 'svg', 'code', 'pre', 'kbd', 'samp', 'iframe',
     '.agy-pure-home', '.agy-account-button', '#agy-account-popover', '[data-agy-plugin-settings]', '.agy-context-card', '[data-agy-account-identity]', '.agy-avatar', '.agy-quota-button', '#agy-quota-panel', '.monaco-editor', '.cm-editor', '.xterm',
-    `:is(.prose,.markdown-body):not(${archiveToast} *)`,
+    `:is(.prose,.markdown-body):not(${archiveToast} *, ${forkToast} *)`,
     '[data-testid=user-message-content]', '[data-testid=sidecar-logs-content]', terminalOutput,
     '[data-testid=transcript-line-text]', '[data-testid=background-task-command]', '[data-testid=ssh-host-project-item]',
     '[data-testid=ssh-connect-host-option] span.truncate', '[data-testid=ssh-config-file-name][tabindex]'
@@ -77,7 +89,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   const approvals = lookup('approval');
   const menuWords = lookup('menu');
   const hints = lookup('hints');
-  const menuSurface = '[role=menu],[role=menuitem],[data-testid=context-menu-popup],[data-testid=context-menu-submenu-popup]';
+  const menuSurface = '[role=menu],[role=menuitem],[data-testid=context-menu-popup],[data-testid=context-menu-submenu-popup],[data-testid=app-logo-menu],[data-testid=title-menu-bar]';
   // 2.40 puts code-block toolbar buttons inside <pre>. Only localize the
   // controls' attributes, never the body of the rendered code or Markdown.
   const markdownRoot = '.prose,.markdown-body,pre';
@@ -176,7 +188,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   // Keep dynamic entries (e.g. user-named projects in a submenu) verbatim.
   const menuActions = new Set((
     'copy cut paste select-all undo undo-to-here redo rename delete restore remove archive mark-read pin pin-workspace ' +
-    'inbox-resolve group-new group-remove project-new project-remove move-to-group move-to-project move-up move-down ' +
+    'inbox-resolve inbox-snooze inbox-unsnooze group-new group-remove project-new project-remove move-to-group move-to-project move-up move-down ' +
     'settings reveal view-debug reply-agent-message feedback-good feedback-bad quote comment share stop telemetry fork split ' +
     'interruptAgent proceedWithPlan reset edit add open-image-in-new-tab'
   ).split(' '));
@@ -216,7 +228,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   function menuLabel(id, label) {
     if (current === 'en' || typeof label !== 'string') return label;
     if (id === 'message-timestamp') return relativeTime(normalize(label)) ?? label;
-    if (!menuActions.has(id) && !/^(?:copy-[a-z-]+|(?:copy|split|fork)-\d+|open-(?:link-)?in-[a-z-]+|link-context-menu-[a-z-]+)$/.test(id)) return label;
+    if (!menuActions.has(id) && !/^(?:copy-[a-z-]+|snooze-[a-z0-9_-]+|(?:copy|split|fork)-\d+|open-(?:link-)?in-[a-z-]+|link-context-menu-[a-z-]+)$/.test(id)) return label;
     const key = normalize(label);
     return menuWords.get(key) ?? common.get(key) ?? label;
   }
@@ -273,6 +285,12 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     const hint = el.closest('[role=tooltip],.compact-tooltip,[data-hover-card-popup]');
     if (hint && el.closest('[data-testid^="hover-card-title"],[data-testid=lsp-hover-body],[data-testid=lsp-hover-signature]')) return null;
     const isHint = hint || (attr && ['title','aria-label','aria-description','data-tooltip-content','data-tooltip'].includes(attr));
+    // Some 2.40 labels live on the region or fieldset instead of its buttons.
+    if (attr === 'aria-label') {
+      if (word === 'notifications' && el.matches('[role=region]')) return settings.get(word);
+      if (el.matches('[data-testid=conversation-navigator], [data-testid=aux-pane-floating-composer], [data-testid=model-selector-effort-info], fieldset') && hints.has(word))
+        return hints.get(word);
+    }
     if (el.closest('[data-testid=permission-trigger-command]'))
       return !attr && word === 'command:' ? approvals.get(word) : null;
     const option = el.closest('[data-testid^="inline-permission-scope-"],[data-testid=ask-question-option-text],[data-testid=ask-question-option-hover-card]');
@@ -300,6 +318,8 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
       }
       if (!attr && el.matches('div.pointer-events-none.select-none') &&
           el.closest(menuSurface).querySelector('[data-testid=user-message-undo-menu-item]')) return relativeTime(word);
+      if (!attr && /^Version (.+)$/.test(source) && el.closest('[data-testid=app-logo-menu],[data-testid=title-menu-bar],[role=menu]'))
+        return t('Version {version}', {version: source.slice('Version '.length)});
       return menuWords.get(word) ?? common.get(word);
     }
     const groupPrefix = 'Models within this group: ';
@@ -309,6 +329,9 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     }
     if (isHint) {
       if (hint && el.matches('kbd')) return null;
+      if (!attr && hint?.hasAttribute('data-hover-card-popup') && source.startsWith('Forked from ') &&
+          el.matches('span.truncate') && el.previousElementSibling?.querySelector('svg path[d^="M530-140V-290.77"]'))
+        return t('Forked from {name}', {name: source.slice('Forked from '.length)});
       // The clock and the project name use the same metadata row markup.
       if (!attr && source.startsWith('Updated ') && hint?.hasAttribute('data-hover-card-popup') &&
           el.matches('span.truncate') && el.previousElementSibling?.querySelector('svg path[d^="M618.92-298.92"]')) {
@@ -366,11 +389,166 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     }
   }
 
+  const credentials = lookup('credentials');
+  const credentialTemplates = Object.keys(catalogs.en.host.credentials).filter(k => k.includes('{')).map(k => {
+    const parts = k.split(/\{(\w+)\}/);
+    const pattern = parts.map((part, i) => i % 2 ? '(?<' + part + '>.+?)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
+    return [k, new RegExp('^' + pattern + '$', 's')];
+  });
+  const credentialFields = '[data-testid="environment-env-vars-section"],[data-testid="environment-network-secrets-section"],[data-testid^="credential-"],[data-testid="credentials-error-banner"]';
+  const credentialModalInner = '[data-testid="credential-modal"],[data-testid="delete-credential-modal"],[data-testid="mcp-config-modal"]';
+
+  function credentialText(source, word) {
+    const fixed = credentials.get(word);
+    if (fixed) return fixed;
+    for (const [tplKey, pattern] of credentialTemplates) {
+      const args = pattern.exec(source)?.groups;
+      if (!args) continue;
+      if (args.owner) args.owner = args.owner.replace(/^(an Environment Variable|a Network Secret|another credential)(?= \("|$)/,
+        owner => credentials.get(normalize(owner)));
+      if (args.surface) args.surface = common.get(normalize(args.surface)) ?? args.surface;
+      return formatMessage(dictionary.credentials[tplKey], args);
+    }
+    return settings.get(word) ?? common.get(word);
+  }
+
+  const scheduleDates = '[data-testid=automation-next-run],[data-testid=automation-last-run]';
+  const scheduleValues = '[data-testid=automation-schedule-value],[data-testid=schedule-repeat],[data-testid=schedule-repeat-option]';
+  function scheduleText(source) {
+    const time = value => value.replace(/\b(\d{1,2})(?::(\d{2}))? (AM|PM)\b/g, (_, h, m, period) =>
+      formatDate(current, 'hm-utc', {hour:'numeric', minute:'2-digit', timeZone:'UTC'},
+        Date.UTC(2000, 0, 1, +h % 12 + (period === 'PM' ? 12 : 0), +(m || 0))));
+    const calendarDate = value => {
+      const match = /^([A-Z][a-z]+) (\d{1,2})(?:, (\d{4}))?$/.exec(value);
+      if (!match) return;
+      const date = new Date(match[1] + ' ' + match[2] + ', ' + (match[3] ?? '2000') + ' 00:00:00 GMT');
+      if (!Number.isNaN(+date)) return date.toLocaleDateString(current, {month:'short', day:'numeric', year:match[3] ? 'numeric' : undefined, timeZone:'UTC'});
+    };
+    const day = value => {
+      if (/^(?:today|tomorrow|weekdays|weekends)$/i.test(value)) {
+        const lower = value.toLowerCase();
+        return t(lower === 'today' || lower === 'tomorrow' ? lower[0].toUpperCase() + lower.slice(1) : lower);
+      }
+      const days = value.replace(/(day)s\b/gi, '$1').split(/,? and |, /);
+      if (days.every(d => common.has(normalize(d)))) return days.map(d => common.get(normalize(d))).join('、');
+      return calendarDate(value) ?? value;
+    };
+    source = source.charAt(0).toUpperCase() + source.slice(1);
+    let m;
+    if ((m = /^Keep: (.+)$/.exec(source))) return t('Keep: {schedule}', {schedule: scheduleText(m[1]) ?? m[1]});
+    if ((m = /^Next run (?:on )?(.+) around (.+)$/.exec(source))) return t('Next run {day} around {time}', {day: day(m[1]), time: time(m[2])});
+    if ((m = /^(Today|Tomorrow|Yesterday) (.+)$/.exec(source))) return t('{time} ' + m[1].toLowerCase(), {time: time(m[2])});
+    if ((m = /^Monthly on the (\d+)(?:st|nd|rd|th) at (.+)$/.exec(source))) return t('Monthly on the {day} at {time}', {day: m[1], time: time(m[2]).replaceAll(' and ', '、')});
+    if ((m = /^(.+) at (\d.+ [AP]M)$/.exec(source))) {
+      const times = time(m[2]).replaceAll(' and ', '、');
+      return m[1] === 'Daily' ? t('Daily at {time}', {time: times}) : t('{days} at {time}', {days: day(m[1]), time: times});
+    }
+    if ((m = /^(Every .+?),? on (.+)$/.exec(source))) return t('{days} at {time}', {days: day(m[2]), time: scheduleText(m[1]) ?? m[1]});
+    if ((m = /^Every (\d+) (minutes|hours)$/.exec(source))) return t('Every {count} ' + m[2], {count: m[1]});
+    if ((m = /^Every hour at :(\d\d)$/.exec(source))) return t('Every hour at :{minute}', {minute: m[1]});
+    if ((m = /^Every hour, (.+) to (.+)$/.exec(source))) return t('Every hour, {from} to {to}', {from: time(m[1]), to: time(m[2])});
+    if ((m = /^(\d+)(?:st|nd|rd|th)$/.exec(source))) return t('{day}th', {day: m[1]});
+    if ((m = /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (.+)$/.exec(source))) return day(m[1]) + ' ' + time(m[2]);
+    if ((m = /^([A-Z][a-z]+ \d{1,2}(?:, \d{4})?)(?:, (\d.+))?$/.exec(source))) {
+      const date = calendarDate(m[1]);
+      if (date) return m[2] ? date + ' ' + time(m[2]) : date;
+    }
+    if (common.has(normalize(source))) return common.get(normalize(source));
+    const formatted = time(source);
+    return formatted !== source ? formatted : undefined;
+  }
+
   function translation(el, value, attr, node) {
     const source = value.trim();
     if (attr && el.matches(markdownControl)) return hints.get(normalize(source)) ?? common.get(normalize(source));
     if (el.closest(excluded) || (el.closest('textarea,[contenteditable=true]') && !attr)) return;
     const word = normalize(source);
+    if (!attr && el.matches('[data-testid=fork-target-option]')) return menuWords.get(word);
+    if (el.closest('[data-agy-fork-source]')) {
+      const link = el.closest('button');
+      if (link) {
+        if (attr === 'title' && el === link && source.startsWith('Open '))
+          return t('Open {name}', {name: source.slice(5)});
+        return;
+      }
+      return fork.get(word);
+    }
+    if (!attr && el.closest(forkToast)) return fork.get(word);
+    if (fork.has(word)) {
+      const row = el.closest('[data-testid=system-message-row]');
+      if (row) {
+        const heading = row.querySelector('button[aria-expanded] [title]');
+        const title = original.get(heading)?.get('title')?.source ?? heading?.title;
+        if (title === 'Conversation Forked' || title === 'Fork Environment Notice') {
+          if (el === heading || (!attr && el.matches('p') && (source !== '.' || node.previousSibling?.nodeName === 'CODE')))
+            return fork.get(word);
+        }
+      }
+    }
+    // A select popup can be portalled outside the settings dialog. Its trigger owns the listbox.
+    if (settings.has(word) && el.closest('[role=option]')) {
+      const list = el.closest('[role=listbox]');
+      if (list?.id && document.querySelector(settingPage + ' button[role=combobox][aria-controls="' + CSS.escape(list.id) + '"]'))
+        return settings.get(word);
+    }
+    if (!attr && el.matches('[data-testid=settings-search-empty]')) {
+      const noMatch = /^No settings match \u201c([\s\S]+)\u201d$/.exec(source);
+      if (noMatch) return t('No settings match “{query}”', {query: noMatch[1]});
+      if (node === el.firstChild || node === el.lastChild) return t(source);
+      return;
+    }
+    if (el.closest('[data-testid=plugin-permission-row],[data-testid=plugin-permission-group]') && !el.closest('[data-testid=plugin-permission-name]')) {
+      const label = /^(Allowed in |Revoke: |Revoke all: )(.+)$/.exec(source);
+      if (label && (attr === 'aria-label' || el.matches('span.text-muted-foreground,span.text-sm'))) return t(label[1] + '{name}', {name: label[2]});
+    }
+    const modal = el.closest('[data-modal-shell],[role=dialog]');
+    if (/^(Revoke all: |All \d+ will be revoked)/.test(source) && modal?.querySelector('[data-testid=plugin-permission-revoke-all-modal]')) {
+      const title = /^Revoke all: (.+)$/.exec(source);
+      if (title) return t('Revoke all: {name}', {name: title[1]});
+      const count = /^All (\d+) will be revoked\. The plugin will ask before doing this again\.$/.exec(source);
+      if (count) return t('All {count} will be revoked. The plugin will ask before doing this again.', {count: count[1]});
+    }
+    // Credential names, hosts, plugin field labels and editable values belong to the user.
+    if (!attr && el.closest('[data-testid^="credential-row-"]') && !el.closest('button,[data-testid=credential-auth-pill],[data-testid=credential-plugin-pill]') && (word !== 'global' || el.matches('span.font-medium.text-foreground'))) return;
+    if (!attr && el.closest('[data-testid=credential-host-chips],[data-testid=delete-credential-modal] strong,[data-testid=mcp-config-variable]')) return;
+    if (el.closest(credentialFields) || (modal && modal.querySelector(credentialModalInner)) ||
+        (source.startsWith('Configure global network secrets') && el.closest(settingPage))) {
+      if (el.closest('[data-testid=delete-credential-modal]') && source === 'Are you sure you want to delete') return t(source);
+      return credentialText(source, word);
+    }
+    if (el.closest('[data-testid=automation-name]')) return;
+    const scheduleField = el.closest(scheduleDates + ',' + scheduleValues + ',[data-testid^="schedule-time"],[data-testid^="schedule-day-of-month"]');
+    // Only the first text node in the automation subtitle is the schedule. Later nodes are project names.
+    const subtitle = !attr && el.matches('[data-testid=sidecar-list] .truncate') && el.previousElementSibling?.querySelector('[data-testid=automation-name]');
+    if (subtitle && node !== el.firstChild) return;
+    if (subtitle || scheduleField && (!attr || attr === 'aria-label' || scheduleField.dataset.testid === 'automation-next-run' && attr === 'title')) {
+      const result = scheduleText(source);
+      if (result !== undefined) return result;
+    }
+    if (!attr && el.closest('[data-testid=automation-schedule-editor]')) {
+      if (word === 'on') return common.get('day of the week');
+      const button = el.closest('[role=group] button[aria-label]');
+      if (button && /^[MTWFS]$/.test(source)) {
+        const weekday = original.get(button)?.get('aria-label')?.source ?? button.getAttribute('aria-label');
+        const index = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(weekday);
+        if (index >= 0) return formatDate(current, 'wd-narrow-utc', {weekday:'narrow', timeZone:'UTC'}, Date.UTC(2000, 0, 2 + index));
+      }
+    }
+    if (el.closest('[data-testid^="schedule-custom-unit"]') && ['week','month'].includes(word)) return t(word);
+    if (el.closest('[data-testid=automation-model-value]') && source.includes(' · This computer')) {
+      return source.replace(/ · This computer( · Same conversation)?$/, (_, same) =>
+        ' · ' + common.get('this computer') + (same ? ' · ' + t('Same conversation') : ''));
+    }
+    if (source.startsWith('Connect an account for ') && el.closest('[data-testid*=consent-callout],[data-testid=new-sidecar-modal]')) {
+      const consent = /^Connect an account for (.+) so the agent can run automations while you're offline\.$/.exec(source);
+      if (consent) return t("Connect an account for {services} so the agent can run automations while you're offline.", {services: consent[1]});
+    }
+    if (el.closest('[data-testid=new-sidecar-summary]')) {
+      const step = /^Step (\d+) of (\d+)$/.exec(source);
+      if (step) return t('Step {step} of {total}', {step: step[1], total: step[2]});
+      const parts = source.split(' · ');
+      if (parts.length === 2) return (scheduleText(parts[0]) ?? parts[0]) + ' · ' + (common.get(normalize(parts[1])) ?? parts[1]);
+    }
     if (!attr && el.closest(archiveToast) && archiveText.has(word)) return archiveText.get(word);
     if (el.closest('.mt-4 > .flex-col.gap-3:has(> .flex-col > .rounded-full > [title])')) {
       // Expanded rows contain user-defined rule, skill, server and tool names.
@@ -588,7 +766,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     if (word === 'at' && el.closest('[data-testid*=schedule], [data-testid=new-sidecar-modal]')) return '';
     if (/^required to (create|continue): /i.test(source) && el.closest('[data-testid=new-sidecar-modal]')) {
       const [action, rest] = source.split(': ');
-      const fields = rest.split(', ').map(f => ({title:t('title'),instructions:t('instructions'),project:t('project'),name:t('name'),trigger:t('trigger')})[f]);
+      const fields = rest.split(', ').map(f => Object.hasOwn(dictionary.phrases, f) ? t(f) : undefined);
       if (fields.every(Boolean)) return t(action.toLowerCase().endsWith('create') ? 'Required to create: {fields}' : 'Required to continue: {fields}', {fields: fields.join('、')});
     }
     if (el.closest(settingPage) && word.startsWith('you have used ')) {
@@ -632,7 +810,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     }
     if (el.closest('[data-testid^="settings-nav-item-"]')) {
       const tab = el.closest('[data-testid^="settings-nav-item-"]').dataset.testid.slice('settings-nav-item-'.length);
-      if (!['General','App','Appearance','Shortcuts','Notifications','Models','Browser','Conversations','Provide Feedback','Developer','Agents','Environments','Running'].includes(tab)) return;
+      if (!['General','App','Appearance','Shortcuts','Notifications','Models','Browser','Conversations','Provide Feedback','Developer','Agents','Environments','Credentials','Running'].includes(tab)) return;
     }
     if (!attr && el.closest('[data-testid=section-header][data-section-id^="convgroup:"]')) return;
     if (!attr && el.closest('[data-testid=model-selector-trigger]') && !/^(?:select model|no model selected|low|medium|high|very high|extra high|minimal)$/.test(word)) return;
@@ -708,6 +886,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
   function field(node, attr = '', recheck = false) {
     const el = attr ? node : node.parentElement;
     if (!el) return;
+    if (!attr && (el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
     let value = attr ? node.getAttribute(attr) : node.data;
     if (value == null) return;
     const entry = original.get(node)?.get(attr);
@@ -770,6 +949,8 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     if (el.matches(toolLabel)) queueLabel(el);
     if (el.matches(pickerDescription)) localizePickerDescription(el);
     const label = el.getAttribute('aria-label');
+    if (el.title === 'Open side-by-side view' && el.closest('[data-testid=conversation-view]') && el.querySelector('button[title]'))
+      el.setAttribute('data-agy-fork-source', '');
     if ((label === 'Go Back' || label === 'Go Forward') && !el.hasAttribute('data-agy-history'))
       el.dataset.agyHistory = label === 'Go Back' ? 'back' : 'forward';
     for (const attr of attributes) if (el.hasAttribute(attr)) field(el, attr);
@@ -788,11 +969,16 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     if (root.matches('textarea,[contenteditable=true]')) return;
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        if (node.nodeType === 1 && node.matches(excluded)) {
-          if (node.matches(markdownRoot)) node.querySelectorAll(markdownControl).forEach(element);
-          return NodeFilter.FILTER_REJECT;
+        if (node.nodeType === 1) {
+          if (node.matches(excluded)) {
+            if (node.matches(markdownRoot)) node.querySelectorAll(markdownControl).forEach(element);
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (node.matches('textarea,[contenteditable=true]')) {
+            element(node);
+            return NodeFilter.FILTER_REJECT;
+          }
         }
-        if (node.parentElement?.isContentEditable) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -899,6 +1085,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
       delete document.documentElement.dataset.agyContextUsage;
       delete document.documentElement.dataset.agyGeminiQuota;
       for (const el of document.querySelectorAll('[data-agy-history]')) el.removeAttribute('data-agy-history');
+      for (const el of document.querySelectorAll('[data-agy-fork-source]')) el.removeAttribute('data-agy-fork-source');
       if (originalLang == null) document.documentElement.removeAttribute('lang'); else document.documentElement.lang = originalLang;
       delete window.__agyPureLanguage;
     }
