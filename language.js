@@ -190,7 +190,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     'copy cut paste select-all undo undo-to-here redo rename delete restore remove archive mark-read pin pin-workspace ' +
     'inbox-resolve inbox-snooze inbox-unsnooze group-new group-remove project-new project-remove move-to-group move-to-project move-up move-down ' +
     'settings reveal view-debug reply-agent-message feedback-good feedback-bad quote comment share stop telemetry fork split ' +
-    'interruptAgent proceedWithPlan reset edit add open-image-in-new-tab'
+    'interruptAgent proceedWithPlan reset edit add open-image-in-new-tab toggle-mute-tab close-tab'
   ).split(' '));
   const ageUnits = {s:'second', m:'minute', h:'hour', d:'day', w:'week', mo:'month', y:'year'};
   function relativeTime(word) {

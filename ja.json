@@ -1434,7 +1434,10 @@
       "Tomorrow": "明日",
       "Next week": "来週",
       "Conversation Link": "会話リンク",
-      "New Group": "新しいグループ"
+      "New Group": "新しいグループ",
+      "Mute Tab": "タブをミュート",
+      "Unmute Tab": "タブのミュートを解除",
+      "Close Tab": "タブを閉じる"
     },
     "hints": {
       "Create a project on this computer or remotely.": "このコンピューターまたはリモートでプロジェクトを作成します。",

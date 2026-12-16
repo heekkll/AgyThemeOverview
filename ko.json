@@ -1434,7 +1434,10 @@
       "Tomorrow": "내일",
       "Next week": "다음 주",
       "Conversation Link": "대화 링크",
-      "New Group": "새 그룹"
+      "New Group": "새 그룹",
+      "Mute Tab": "탭 음소거",
+      "Unmute Tab": "탭 음소거 해제",
+      "Close Tab": "탭 닫기"
     },
     "hints": {
       "Create a project on this computer or remotely.": "이 컴퓨터 또는 원격으로 프로젝트에 프로젝트를 만듭니다.",

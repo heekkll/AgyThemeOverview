@@ -472,24 +472,59 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       width: 36px;
       height: 36px;
       padding: 0;
-      border: 0;
-      border-radius: 10px;
-      background: transparent;
+      border-radius: 11px;
+      border: 1px solid light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 14%));
+      background: linear-gradient(
+        155deg,
+        light-dark(rgb(255 255 255 / 88%), rgb(255 255 255 / 11%)) 0%,
+        light-dark(rgb(242 242 240 / 68%), rgb(255 255 255 / 3.5%)) 58%,
+        light-dark(rgb(255 255 255 / 82%), rgb(255 255 255 / 7%)) 100%
+      );
+      box-shadow:
+        inset 0 1px 0 light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 20%)),
+        inset 0 -1px 0 light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 32%)),
+        0 3px 10px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 32%));
+      backdrop-filter: blur(10px) saturate(150%);
+      transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
       cursor: pointer;
       -webkit-app-region: no-drag;
     }
-    .agy-quota-button:hover, .agy-quota-button:has(+ :popover-open) { background: var(--agy-selected); }
+    .agy-quota-button:hover, .agy-quota-button:has(+ :popover-open) {
+      border-color: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 24%));
+      background: linear-gradient(
+        155deg,
+        light-dark(rgb(255 255 255 / 96%), rgb(255 255 255 / 17%)) 0%,
+        light-dark(rgb(246 246 244 / 80%), rgb(255 255 255 / 6%)) 58%,
+        light-dark(rgb(255 255 255 / 92%), rgb(255 255 255 / 11%)) 100%
+      );
+    }
     .agy-quota-button, #agy-quota-panel {
       --agy-quota-color: var(--agy-quota-ink, var(--agy-text));
-      --agy-quota-track: var(--agy-quota-rail, var(--agy-line));
+      --agy-quota-track: light-dark(rgb(15 23 42 / 12%), rgb(255 255 255 / 13%));
+      --agy-hour-bot: light-dark(#059669, #059669);
+      --agy-hour-top: light-dark(#34d399, #6ee7b7);
+      --agy-week-bot: light-dark(#059669, #059669);
+      --agy-week-top: light-dark(#34d399, #6ee7b7);
+      --agy-week-meniscus: light-dark(#ecfdf5, #d1fae5);
+      --agy-week-rim: light-dark(rgb(5 150 105 / 54%), rgb(110 231 183 / 60%));
     }
-    .agy-quota-gauge circle { fill: none; stroke-width: 1.75; }
+    .agy-quota-gauge { overflow: visible; }
+    .agy-quota-gauge circle { fill: none; stroke-width: 1.85; }
     .agy-quota-outline { stroke: var(--agy-quota-track); }
-    .agy-quota-progress { stroke: var(--agy-quota-color); stroke-linecap: round; }
-    .agy-quota-ink { stop-color: var(--agy-quota-color); }
-    .agy-quota-paper { stop-color: var(--agy-quota-stop, var(--agy-muted)); }
+    .agy-quota-progress { stroke: url(#agy-hour-grad); stroke-width: 1.95; stroke-linecap: round; }
+    .agy-quota-hour-top { stop-color: var(--agy-hour-top); }
+    .agy-quota-hour-bot { stop-color: var(--agy-hour-bot); }
+    .agy-quota-week-bot { stop-color: var(--agy-week-bot); }
+    .agy-quota-week-top { stop-color: var(--agy-week-top); }
+    .agy-quota-gloss-top { stop-color: light-dark(rgb(255 255 255 / 56%), rgb(255 255 255 / 34%)); }
+    .agy-quota-gloss-bot { stop-color: rgb(255 255 255 / 0%); }
+    .agy-quota-diamond-chamber { fill: light-dark(rgb(15 23 42 / 7%), rgb(255 255 255 / 8%)); }
+    .agy-quota-meniscus { stroke: var(--agy-week-meniscus); stroke-width: 0.9; stroke-opacity: 0.96; }
+    .agy-quota-diamond-rim { fill: none; stroke: var(--agy-week-rim); stroke-width: 0.95; }
     [data-hour-unknown] .agy-quota-outline { stroke-dasharray: 2 2; }
-    [data-week-unknown] .agy-quota-diamond { fill: none; stroke: var(--agy-muted); stroke-dasharray: 2 2; }
+    [data-week-unknown] .agy-quota-liquid, [data-week-unknown] .agy-quota-meniscus, [data-week-unknown] .agy-quota-gloss { display: none; }
+    [data-week-unknown] .agy-quota-diamond-chamber { fill: none; }
+    [data-week-unknown] .agy-quota-diamond-rim { stroke: var(--agy-muted); stroke-dasharray: 2 2; }
     .agy-quota-button:focus-visible { outline: 2px solid var(--agy-muted); outline-offset: -1px; }
     #agy-quota-panel small { font-size: 12px; color: var(--agy-quota-caption, var(--agy-text)); }
     #agy-quota-panel:popover-open {

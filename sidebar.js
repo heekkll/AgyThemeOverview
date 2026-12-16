@@ -360,17 +360,66 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       {key:'5h', label:'quota.fiveHours'},
       {key:'weekly', label:'quota.weekly'}
     ];
+    const diamondD = 'M11.1 7.1q.9-.9 1.8 0l4 4q.9.9 0 1.8l-4 4q-.9.9-1.8 0l-4-4q-.9-.9 0-1.8Z';
     button.innerHTML = `<svg class="agy-quota-gauge" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <defs><linearGradient id="agy-weekly-level" x1="0" y1="1" x2="0" y2="0">
-        <stop class="agy-quota-ink"/><stop class="agy-quota-paper"/>
-      </linearGradient></defs>
-      <circle class="agy-quota-outline" cx="12" cy="12" r="11"/>
-      <circle class="agy-quota-progress" cx="12" cy="12" r="11" pathLength="100" transform="rotate(-90 12 12)"/>
-      <path class="agy-quota-diamond" fill="url(#agy-weekly-level)"
-        d="M11 7.8q1-1 2 0l3.2 3.2q1 1 0 2L13 16.2q-1 1-2 0L7.8 13q-1-1 0-2Z"/>
+      <defs>
+        <linearGradient id="agy-hour-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="agy-quota-hour-top"/>
+          <stop offset="100%" class="agy-quota-hour-bot"/>
+        </linearGradient>
+        <linearGradient id="agy-weekly-grad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" class="agy-quota-week-bot"/>
+          <stop offset="100%" class="agy-quota-week-top"/>
+        </linearGradient>
+        <linearGradient id="agy-glass-gloss" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" class="agy-quota-gloss-top"/>
+          <stop offset="52%" class="agy-quota-gloss-bot"/>
+        </linearGradient>
+        <clipPath id="agy-weekly-clip"><path d="${diamondD}"/></clipPath>
+      </defs>
+      <circle class="agy-quota-outline" cx="12" cy="12" r="10.4"/>
+      <circle class="agy-quota-progress" cx="12" cy="12" r="10.4" pathLength="100" transform="rotate(-90 12 12)"/>
+      <path class="agy-quota-diamond-chamber" d="${diamondD}"/>
+      <g clip-path="url(#agy-weekly-clip)">
+        <rect class="agy-quota-liquid" x="5" y="17.35" width="14" height="0" fill="url(#agy-weekly-grad)"/>
+        <line class="agy-quota-meniscus" x1="6" y1="17.35" x2="18" y2="17.35"/>
+        <path class="agy-quota-gloss" d="M6 6L18 6L12 12.2L6 11Z" fill="url(#agy-glass-gloss)"/>
+      </g>
+      <path class="agy-quota-diamond-rim" d="${diamondD}"/>
     </svg>`;
     const progress = button.querySelector('.agy-quota-progress');
-    const stops = button.querySelectorAll('#agy-weekly-level stop');
+    const liquid = button.querySelector('.agy-quota-liquid');
+    const meniscus = button.querySelector('.agy-quota-meniscus');
+    const mixRgb = (a, b, t) => `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)} ${Math.round(a[1] + (b[1] - a[1]) * t)} ${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+    const mixRgba = (a, b, t) => `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)} ${Math.round(a[1] + (b[1] - a[1]) * t)} ${Math.round(a[2] + (b[2] - a[2]) * t)} / ${Math.round((a[3] + (b[3] - a[3]) * t) * 100)}%)`;
+    // Smooth Liquid Glass Green -> Amber Yellow -> Coral Red ramp (both dark & light calibrated).
+    const ramp = (level, stops) => {
+      const f = Math.max(0, Math.min(1, level));
+      let i = 0;
+      while (i < stops.length - 2 && f > stops[i + 1][0]) i++;
+      const [p0, c0] = stops[i], [p1, c1] = stops[i + 1];
+      const t = p1 === p0 ? 0 : Math.max(0, Math.min(1, (f - p0) / (p1 - p0)));
+      return c0.length === 4 ? mixRgba(c0, c1, t) : mixRgb(c0, c1, t);
+    };
+    // 4-color Liquid Glass ramp: Green (75-100%) -> Blue (50-75%) -> Yellow (25-50%) -> Red (0-25%).
+    const PALETTE_STOPS = {
+      darkBot:  [[0, [220,38,38]], [0.22, [220,38,38]], [0.28, [234,88,12]], [0.48, [234,88,12]], [0.52, [37,99,235]], [0.72, [37,99,235]], [0.78, [5,150,105]], [1, [5,150,105]]],
+      darkTop:  [[0, [253,164,175]], [0.22, [253,164,175]], [0.28, [253,224,71]], [0.48, [253,224,71]], [0.52, [56,189,248]], [0.72, [56,189,248]], [0.78, [110,231,183]], [1, [110,231,183]]],
+      lightBot: [[0, [220,38,38]], [0.22, [220,38,38]], [0.28, [217,119,6]], [0.48, [217,119,6]], [0.52, [29,78,216]], [0.72, [29,78,216]], [0.78, [5,150,105]], [1, [5,150,105]]],
+      lightTop: [[0, [251,113,133]], [0.22, [251,113,133]], [0.28, [251,191,36]], [0.48, [251,191,36]], [0.52, [14,165,233]], [0.72, [14,165,233]], [0.78, [52,211,153]], [1, [52,211,153]]],
+      darkMen:  [[0, [255,228,230]], [0.22, [255,228,230]], [0.28, [254,249,195]], [0.48, [254,249,195]], [0.52, [224,242,254]], [0.72, [224,242,254]], [0.78, [209,250,229]], [1, [209,250,229]]],
+      lightMen: [[0, [255,241,242]], [0.22, [255,241,242]], [0.28, [255,251,235]], [0.48, [255,251,235]], [0.52, [240,249,255]], [0.72, [240,249,255]], [0.78, [236,253,245]], [1, [236,253,245]]],
+      darkRim:  [[0, [253,164,175,0.68]], [0.22, [253,164,175,0.68]], [0.28, [253,224,71,0.62]], [0.48, [253,224,71,0.62]], [0.52, [125,211,252,0.64]], [0.72, [125,211,252,0.64]], [0.78, [110,231,183,0.60]], [1, [110,231,183,0.60]]],
+      lightRim: [[0, [220,38,38,0.58]], [0.22, [220,38,38,0.58]], [0.28, [217,119,6,0.54]], [0.48, [217,119,6,0.54]], [0.52, [14,165,233,0.54]], [0.72, [14,165,233,0.54]], [0.78, [5,150,105,0.54]], [1, [5,150,105,0.54]]]
+    };
+    const applyLevelColors = (prefix, level) => {
+      button.style.setProperty(`--agy-${prefix}-bot`, `light-dark(${ramp(level, PALETTE_STOPS.lightBot)}, ${ramp(level, PALETTE_STOPS.darkBot)})`);
+      button.style.setProperty(`--agy-${prefix}-top`, `light-dark(${ramp(level, PALETTE_STOPS.lightTop)}, ${ramp(level, PALETTE_STOPS.darkTop)})`);
+      if (prefix === 'week') {
+        button.style.setProperty('--agy-week-meniscus', `light-dark(${ramp(level, PALETTE_STOPS.lightMen)}, ${ramp(level, PALETTE_STOPS.darkMen)})`);
+        button.style.setProperty('--agy-week-rim', `light-dark(${ramp(level, PALETTE_STOPS.lightRim)}, ${ramp(level, PALETTE_STOPS.darkRim)})`);
+      }
+    };
     const panel = document.createElement('div');
     panel.id = 'agy-quota-panel';
     panel.popover = 'auto';
@@ -463,9 +512,17 @@ function mountSidebar(css, version, localize, capabilities = {}) {
         if (period.key === '5h') {
           progress.style.strokeDasharray = level * 100 + ' 100';
           progress.style.visibility = level > 0 ? 'visible' : 'hidden';
+          applyLevelColors('hour', level);
           button.toggleAttribute('data-hour-unknown', fraction === undefined);
         } else {
-          for (const stop of stops) stop.setAttribute('offset', level);
+          const yTop = 6.65, yBot = 17.35;
+          const fillY = yBot - (yBot - yTop) * Math.max(0, Math.min(1, level));
+          liquid.setAttribute('y', fillY.toFixed(2));
+          liquid.setAttribute('height', (level > 0 ? yBot - fillY + 1 : 0).toFixed(2));
+          meniscus.setAttribute('y1', fillY.toFixed(2));
+          meniscus.setAttribute('y2', fillY.toFixed(2));
+          meniscus.style.visibility = fraction !== undefined && level > 0.02 && level < 0.98 ? 'visible' : 'hidden';
+          applyLevelColors('week', level);
           button.toggleAttribute('data-week-unknown', fraction === undefined);
         }
         const value = fraction === undefined ? state : Math.round(fraction * 100) + '%';

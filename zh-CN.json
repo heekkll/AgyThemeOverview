@@ -1434,7 +1434,10 @@
       "Tomorrow": "明天",
       "Next week": "下周",
       "Conversation Link": "会话链接",
-      "New Group": "新建分组"
+      "New Group": "新建分组",
+      "Mute Tab": "静音标签页",
+      "Unmute Tab": "取消标签页静音",
+      "Close Tab": "关闭标签页"
     },
     "hints": {
       "Create a project on this computer or remotely.": "在本机或远程主机上创建项目。",
