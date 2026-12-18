@@ -565,6 +565,10 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
         return t('Other customizations');
       if (!attr && el.matches('.tabular-nums')) {
         if (['tokens (', '%)', '(', 'tokens)'].includes(word)) return t(word);
+        const ratio = /^([\d\s.,]+ \/ [\d\s.,]+) tokens \(([\d.]+)%\)$/.exec(source);
+        if (ratio) return ratio[1] + ' ' + t('tokens (') + ratio[2] + t('%)');
+        const paren = /^\(([\d\s.,]+) tokens\)(.*)$/.exec(source);
+        if (paren) return t('(') + paren[1] + ' ' + t('tokens)') + paren[2];
       }
       if (attr === 'title') {
         const segment = /^(.+): ([\d\s.,]+) tokens$/.exec(source);

@@ -811,7 +811,12 @@
       "Zoom": "Zoom",
       "Check for Updates": "Check for Updates",
       "Settings search results": "Settings search results",
-      "Customize": "Customize"
+      "Customize": "Customize",
+      "Upgrade for highest rate limits": "Upgrade for highest rate limits",
+      "(opens in your browser)": "(opens in your browser)",
+      "Run commands in sandbox; ask before sensitive operations.": "Run commands in sandbox; ask before sensitive operations.",
+      "Refresh plan": "Refresh plan",
+      "Refresh quota": "Refresh quota"
     },
     "settings": {
       "General": "General",
@@ -1183,7 +1188,20 @@
       "For any feedback that does not fit into the above categories.": "For any feedback that does not fit into the above categories.",
       "Enter API key": "Enter API key",
       "Local Windows environment": "Local Windows environment",
-      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows."
+      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.",
+      "Browsing data": "Browsing data",
+      "Clear history, cookies and site data from the built-in browser, or manage cookies for each site.": "Clear history, cookies and site data from the built-in browser, or manage cookies for each site.",
+      "Windows Subsystem for Linux": "Windows Subsystem for Linux",
+      "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.": "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.",
+      "API Keys": "API Keys",
+      "Developer-only tools. These settings do not affect other users.": "Developer-only tools. These settings do not affect other users.",
+      "Voice engine": "Voice engine",
+      "Whatever the voice-engine-addr flag serves you.": "Whatever the voice-engine-addr flag serves you.",
+      "Default (Mendel)": "Default (Mendel)",
+      "Preferences": "Preferences",
+      "Agent": "Agent",
+      "Refresh plan": "Refresh plan",
+      "Refresh quota": "Refresh quota"
     },
     "tools": {
       "Exploring": "Exploring",
@@ -1719,7 +1737,9 @@
       "Open {name}": "Open {name}",
       "Forked from {name}": "Forked from {name}",
       "Version {version}": "Version {version}",
-      "No settings match “{query}”": "No settings match “{query}”"
+      "No settings match “{query}”": "No settings match “{query}”",
+      "Idle": "Idle",
+      "Needs Input": "Needs Input"
     },
     "approvalActions": {
       "read access to this path": "read access to this path",

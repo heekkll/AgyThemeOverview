@@ -811,7 +811,12 @@
       "Zoom": "확대/축소",
       "Check for Updates": "업데이트 확인",
       "Settings search results": "설정 검색 결과",
-      "Customize": "사용자 지정"
+      "Customize": "사용자 지정",
+      "Upgrade for highest rate limits": "업그레이드하면 최대 사용 한도가 적용됩니다",
+      "(opens in your browser)": "(브라우저에서 열림)",
+      "Run commands in sandbox; ask before sensitive operations.": "샌드박스에서 명령을 실행하며 민감한 작업 전에는 승인을 요청합니다.",
+      "Refresh plan": "요금제 새로고침",
+      "Refresh quota": "할당량 새로고침"
     },
     "settings": {
       "General": "일반",
@@ -1183,7 +1188,20 @@
       "For any feedback that does not fit into the above categories.": "위 카테고리에 해당하지 않는 기타 피드백에 사용하세요.",
       "Enter API key": "API 키 입력",
       "Local Windows environment": "로컬 Windows 환경",
-      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "앱이 현재 WSL 배포판에 연결되어 있습니다. 로컬에서 다시 열면 Windows에서 직접 다시 시작됩니다."
+      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "앱이 현재 WSL 배포판에 연결되어 있습니다. 로컬에서 다시 열면 Windows에서 직접 다시 시작됩니다.",
+      "Browsing data": "인터넷 사용 기록",
+      "Clear history, cookies and site data from the built-in browser, or manage cookies for each site.": "내장 브라우저의 방문 기록, 쿠키 및 사이트 데이터를 삭제하거나 사이트별 쿠키를 관리합니다.",
+      "Windows Subsystem for Linux": "Linux용 Windows 하위 시스템(WSL)",
+      "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.": "Linux 환경에서 앱을 실행합니다. 연결하면 선택한 WSL 배포판에서 앱이 다시 시작됩니다.",
+      "API Keys": "API 키",
+      "Developer-only tools. These settings do not affect other users.": "개발자 전용 도구입니다. 이 설정은 다른 사용자에게 영향을 미치지 않습니다.",
+      "Voice engine": "음성 엔진",
+      "Whatever the voice-engine-addr flag serves you.": "voice-engine-addr 플래그로 지정된 음성 서비스를 사용합니다.",
+      "Default (Mendel)": "기본값(Mendel)",
+      "Preferences": "환경설정",
+      "Agent": "에이전트",
+      "Refresh plan": "요금제 새로고침",
+      "Refresh quota": "할당량 새로고침"
     },
     "tools": {
       "Exploring": "오시는 길",
@@ -1719,7 +1737,9 @@
       "Open {name}": "‘{name}’ 열기",
       "Forked from {name}": "분기 원본: {name}",
       "Version {version}": "버전 {version}",
-      "No settings match “{query}”": "“{query}”과(와) 일치하는 설정이 없습니다"
+      "No settings match “{query}”": "“{query}”과(와) 일치하는 설정이 없습니다",
+      "Idle": "대기 중",
+      "Needs Input": "입력 필요"
     },
     "approvalActions": {
       "read access to this path": "이 경로 읽기",

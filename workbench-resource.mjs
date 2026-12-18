@@ -1,9 +1,8 @@
 import palettes from './palettes.json' with {type: 'json'};
 
 // Keep the menu's action map and recursive serializer intact. Its minified
-// function name changes between builds, but the label handoff is the same.
-const serializer = '(a,b,c="cmi"){return a.map((d,f)=>{f=d.id||`${c}-${f}`;d.onClick&&b.set(f,d.onClick);var g={id:f,label:d.label,';
-const localized = serializer.replace('label:d.label,', 'label:globalThis.__agyPureLanguage?.menuLabel(d.id,d.label)??d.label,');
+// function name changes between builds, and 2.41+ prefers d.nativeLabel??d.label.
+const menuSerializer = /\(a,b,c="cmi"\)\{return a\.map\(\(d,f\)=>\{f=d\.id\|\|`\$\{c\}-\$\{f\}`;d\.onClick&&b\.set\(f,d\.onClick\);var g=\{id:f,label:(?<expr>d\.nativeLabel\?\?d\.label|d\.label),/g;
 
 // The picker reads the seed. The renderer filters out default-valued overrides
 // before applying the palette, so both sites must match the same build.
@@ -17,7 +16,7 @@ const defaultHelper = /function ([\w$]+)\(([\w$]+),([\w$]+)\)\{return [\w$]+\[\2
 
 function palettePattern(condition) {
   return new RegExp(String.raw`(?<![\w$])(?<values>[\w$]+)=(?<isDefault>${condition.source})` +
-    String.raw`\?[\w$]+\((?<custom>[\w$]+),\k<mode>\):\k<custom>\?\?\{\};(?<apply>[\w$]+\((?:[\w$]+,){3}\k<values>\);)`, 'g');
+    String.raw`\s*\?\s*[\w$]+\((?<custom>[\w$]+),\s*\k<mode>\)\s*:\s*\k<custom>\?\?\{\};(?<apply>[\w$]+\((?:[\w$]+,\s*){3}\k<values>\);)`, 'g');
 }
 
 const inlinePalette = palettePattern(inlineDefault);
@@ -35,7 +34,8 @@ export function patchWorkbenchScript(source, initialPalette = 'classic', themes 
   const renderer = uniqueMatch(source, inlinePalette) ?? uniqueMatch(source, helperPalette);
   const helper = renderer?.groups.helper;
   const darkPresetPatched = Boolean(seed && renderer && (!helper || uniqueMatch(source, defaultHelper)?.[1] === helper));
-  const menuPatched = source.includes(serializer) && source.indexOf(serializer) === source.lastIndexOf(serializer);
+  const menuMatch = uniqueMatch(source, menuSerializer);
+  const menuPatched = Boolean(menuMatch);
   // The themed permission trigger sits on the left of the composer. Let the
   // native positioner align to that edge and handle collisions and submenus.
   let body = source.replace('align:"end",offset:6,"data-testid":"permissions-menu"',
@@ -71,7 +71,12 @@ export function patchWorkbenchScript(source, initialPalette = 'classic', themes 
     body = body.replace(seed[0], () => withBackground(seed, 1))
       .replace(renderer[0], () => renderer[0].slice(0, -apply.length) + useSeed + apply);
   }
-  if (menuPatched) body = body.replace(serializer, () => localized);
+  if (menuPatched) {
+    const expr = menuMatch.groups.expr;
+    const target = menuMatch[0];
+    const replacement = target.replace(`label:${expr},`, `label:globalThis.__agyPureLanguage?.menuLabel(d.id,${expr})??${expr},`);
+    body = body.replace(target, () => replacement);
+  }
   return { body, darkPresetPatched, menuPatched };
 }
 

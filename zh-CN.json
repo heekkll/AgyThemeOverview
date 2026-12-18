@@ -811,7 +811,12 @@
       "Zoom": "缩放",
       "Check for Updates": "检查更新",
       "Settings search results": "设置搜索结果",
-      "Customize": "自定义"
+      "Customize": "自定义",
+      "Upgrade for highest rate limits": "升级可享最高使用额度",
+      "(opens in your browser)": "（在浏览器中打开）",
+      "Run commands in sandbox; ask before sensitive operations.": "在沙盒中运行命令，执行敏感操作前先征求你的同意。",
+      "Refresh plan": "刷新套餐",
+      "Refresh quota": "刷新额度"
     },
     "settings": {
       "General": "通用",
@@ -1183,7 +1188,20 @@
       "For any feedback that does not fit into the above categories.": "适用于不属于以上分类的其他任何反馈。",
       "Enter API key": "输入 API 密钥",
       "Local Windows environment": "本地 Windows 环境",
-      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "应用当前已连接到 WSL 发行版。在本地重新打开将直接在 Windows 上重启应用。"
+      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "应用当前已连接到 WSL 发行版。在本地重新打开将直接在 Windows 上重启应用。",
+      "Browsing data": "浏览数据",
+      "Clear history, cookies and site data from the built-in browser, or manage cookies for each site.": "清除内置浏览器中的历史记录、Cookie 和网站数据，或按站点管理 Cookie。",
+      "Windows Subsystem for Linux": "适用于 Linux 的 Windows 子系统（WSL）",
+      "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.": "在 Linux 环境中运行应用。连接后将在所选 WSL 发行版中重新启动应用。",
+      "API Keys": "API 密钥",
+      "Developer-only tools. These settings do not affect other users.": "仅限开发者使用的工具，这些设置不会影响其他用户。",
+      "Voice engine": "语音引擎",
+      "Whatever the voice-engine-addr flag serves you.": "使用 voice-engine-addr 启动参数指定的语音服务。",
+      "Default (Mendel)": "默认（Mendel）",
+      "Preferences": "偏好设置",
+      "Agent": "智能体",
+      "Refresh plan": "刷新套餐",
+      "Refresh quota": "刷新额度"
     },
     "tools": {
       "Exploring": "正在查看",
@@ -1719,7 +1737,9 @@
       "Open {name}": "打开「{name}」",
       "Forked from {name}": "分支来源：{name}",
       "Version {version}": "版本 {version}",
-      "No settings match “{query}”": "没有匹配“{query}”的设置"
+      "No settings match “{query}”": "没有匹配“{query}”的设置",
+      "Idle": "空闲",
+      "Needs Input": "等待输入"
     },
     "approvalActions": {
       "read access to this path": "读取此路径",

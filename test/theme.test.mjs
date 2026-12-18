@@ -258,6 +258,25 @@ test('2.36.0 native menu keeps action IDs and falls back to the original label',
   }
 });
 
+test('2.41.3 patches wrapped preset helper and nativeLabel menu serializer', () => {
+  const helper = 'function V_(a,b){return bad[a].includes(b??"")}';
+  const apply = 'p=V_(l,K_[l])?Rad(b,\nl):b??{};hbd(h,k,u,p);';
+  const menu = 'function uxb(a,b,c="cmi"){return a.map((d,f)=>{f=d.id||`${c}-${f}`;d.onClick&&b.set(f,d.onClick);var g={id:f,label:d.nativeLabel??d.label,type:d.type};return g})}';
+  const source = [
+    'const $$c={background:"#FFFFFF",foreground:"#0A0A0C",primary:"#2F75C3"},aad={background:"#070708",foreground:"#FFFFFF",primary:"#2F71E3"};',
+    helper, 'let p,h,k,u;', apply, menu
+  ].join('\n');
+  const patched = patchWorkbenchScript(source, 'claude');
+  assert.equal(patched.darkPresetPatched, true);
+  assert.equal(patched.menuPatched, true);
+  const makeMenu = new Function('globalThis', patched.body.slice(patched.body.indexOf('function uxb')) + ';return uxb;');
+  const item = {id: 'rename', label: 'Rename', nativeLabel: 'Rename', onClick() {}};
+  const [localized] = makeMenu({__agyPureLanguage:{menuLabel: (id, l) => id === 'rename' && l === 'Rename' ? '重命名' : l}})([item], new Map());
+  assert.equal(localized.label, '重命名');
+  const [fallback] = makeMenu({})([{id: 'x', label: 'Fallback', nativeLabel: 'Native'}], new Map());
+  assert.equal(fallback.label, 'Native');
+});
+
 test('parseFileTarget decodes file URLs, line ranges, and rejects web URLs', () => {
   assert.equal(parseFileTarget('https://github.com/heekkll/AgyThemeOverview'), null);
   assert.equal(parseFileTarget(''), null);

@@ -811,7 +811,12 @@
       "Zoom": "ズーム",
       "Check for Updates": "アップデートを確認",
       "Settings search results": "設定の検索結果",
-      "Customize": "カスタマイズ"
+      "Customize": "カスタマイズ",
+      "Upgrade for highest rate limits": "アップグレードで利用上限を最大に",
+      "(opens in your browser)": "（ブラウザで開きます）",
+      "Run commands in sandbox; ask before sensitive operations.": "サンドボックスでコマンドを実行し、慎重な操作が必要な場合は事前に確認します。",
+      "Refresh plan": "プランを更新",
+      "Refresh quota": "クォータを更新"
     },
     "settings": {
       "General": "一般",
@@ -1183,7 +1188,20 @@
       "For any feedback that does not fit into the above categories.": "上記のカテゴリに該当しないその他のフィードバック向け。",
       "Enter API key": "API キーを入力",
       "Local Windows environment": "ローカル Windows 環境",
-      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "アプリは現在 WSL ディストリビューションに接続されています。ローカルで開き直すと Windows 上で直接再起動します。"
+      "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "アプリは現在 WSL ディストリビューションに接続されています。ローカルで開き直すと Windows 上で直接再起動します。",
+      "Browsing data": "閲覧データ",
+      "Clear history, cookies and site data from the built-in browser, or manage cookies for each site.": "内蔵ブラウザの履歴、Cookie、サイトデータを消去するか、サイトごとに Cookie を管理します。",
+      "Windows Subsystem for Linux": "Windows Subsystem for Linux (WSL)",
+      "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.": "Linux 環境でアプリを実行します。接続すると選択した WSL ディストリビューションでアプリが再起動されます。",
+      "API Keys": "API キー",
+      "Developer-only tools. These settings do not affect other users.": "開発者専用ツールです。これらの設定は他のユーザーに影響しません。",
+      "Voice engine": "音声エンジン",
+      "Whatever the voice-engine-addr flag serves you.": "voice-engine-addr フラグで指定された音声サービスを使用します。",
+      "Default (Mendel)": "デフォルト (Mendel)",
+      "Preferences": "環境設定",
+      "Agent": "エージェント",
+      "Refresh plan": "プランを更新",
+      "Refresh quota": "クォータを更新"
     },
     "tools": {
       "Exploring": "探査",
@@ -1719,7 +1737,9 @@
       "Open {name}": "「{name}」を開く",
       "Forked from {name}": "分岐元：{name}",
       "Version {version}": "バージョン {version}",
-      "No settings match “{query}”": "「{query}」に一致する設定はありません"
+      "No settings match “{query}”": "「{query}」に一致する設定はありません",
+      "Idle": "待機中",
+      "Needs Input": "入力待ち"
     },
     "approvalActions": {
       "read access to this path": "このパスの読み取り",

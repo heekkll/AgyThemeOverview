@@ -339,13 +339,13 @@ function mountSidebar(css, version, localize, capabilities = {}) {
   const accountMenu = installAccountMenu();
   const navLanguage = new MutationObserver(() => { renderHome(); accountMenu?.render(); });
   navLanguage.observe(root, {attributes:true, attributeFilter:['lang']});
-  let removeQuota;
+  let quotaController;
   function syncQuota() {
     if (root.dataset.agyGeminiQuota === 'on') {
-      removeQuota ??= installQuota();
-    } else if (removeQuota) {
-      removeQuota();
-      removeQuota = undefined;
+      quotaController ??= installQuota();
+    } else if (quotaController) {
+      quotaController.remove();
+      quotaController = undefined;
     }
   }
   const quotaPreferenceObserver = new MutationObserver(syncQuota);
@@ -428,6 +428,12 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     nav.append(button, panel);
 
     let groups = [], pending = false, generation = 0, lastRead = 0;
+    let deferredTimer = 0, deferredPending = false, resetTimer = 0;
+    const TURN_SETTLE_MS = 3000;
+    const MIN_REFRESH_GAP_MS = 60000;
+    const FOCUS_REFRESH_GAP_MS = 120000;
+    const POLL_INTERVAL_MS = 10 * 60 * 1000;
+    const RESET_SETTLE_MS = 3000;
     const account = () => store?.getState().userStatus?.email;
     let owner = account();
     function render() {
@@ -532,37 +538,110 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       button.title = lines.join('\n');
       button.setAttribute('aria-label', lines.join('，'));
     }
-    async function refresh(force = false) {
-      if (!quotaService || pending || document.hidden || (!force && Date.now() - lastRead < 60000)) return;
+    function scheduleResetRefresh() {
+      clearTimeout(resetTimer);
+      resetTimer = 0;
+      const now = Date.now();
+      let earliest = Infinity;
+      for (const group of groups) {
+        for (const bucket of group.buckets ?? []) {
+          const ms = Number(bucket.resetTime?.seconds) * 1000;
+          if (Number.isFinite(ms) && ms > now && ms < earliest) earliest = ms;
+        }
+      }
+      if (!Number.isFinite(earliest)) return;
+      const delay = Math.min(earliest - now + RESET_SETTLE_MS, 24 * 60 * 60 * 1000);
+      resetTimer = setTimeout(() => {
+        resetTimer = 0;
+        if (document.hidden || pending) {
+          deferredPending = true;
+          return;
+        }
+        refresh({force: true, bypassCache: true});
+      }, delay);
+    }
+    function scheduleTurnRefresh(delay = TURN_SETTLE_MS) {
+      if (!quotaService || document.hidden || pending) return;
+      const remaining = lastRead ? lastRead + MIN_REFRESH_GAP_MS - Date.now() : 0;
+      const wait = Math.max(delay, remaining);
+      clearTimeout(deferredTimer);
+      deferredTimer = setTimeout(() => {
+        deferredTimer = 0;
+        if (!deferredPending || document.hidden || pending) return;
+        if (lastRead && Date.now() - lastRead < MIN_REFRESH_GAP_MS) {
+          scheduleTurnRefresh(0);
+          return;
+        }
+        refresh({force: true, bypassCache: true});
+      }, wait);
+    }
+    function notifyTurnComplete() {
+      if (!quotaService) return;
+      deferredPending = true;
+      scheduleTurnRefresh(TURN_SETTLE_MS);
+    }
+    async function refresh({force = false, bypassCache = true, minGap = MIN_REFRESH_GAP_MS} = {}) {
+      if (!quotaService || pending || document.hidden) return false;
+      if (!force && lastRead && Date.now() - lastRead < minGap) return false;
+      clearTimeout(deferredTimer);
+      deferredTimer = 0;
+      deferredPending = false;
       const ticket = ++generation;
       pending = true;
       lastRead = Date.now();
       try {
-        const result = await quotaService.retrieveUserQuotaSummary(force);
+        const result = await quotaService.retrieveUserQuotaSummary(bypassCache);
         if (ticket === generation) groups = result?.response?.groups ?? [];
       } catch {
         if (ticket === generation) groups = [];
       } finally {
-        if (ticket === generation) { pending = false; render(); }
+        if (ticket === generation) {
+          pending = false;
+          scheduleResetRefresh();
+          render();
+          if (deferredPending) scheduleTurnRefresh(TURN_SETTLE_MS);
+        }
       }
+      return true;
     }
-    const passiveRefresh = () => refresh();
+    const pollRefresh = () => refresh({bypassCache: true, minGap: MIN_REFRESH_GAP_MS});
+    const onForeground = () => {
+      if (document.hidden) return;
+      if (deferredPending) {
+        scheduleTurnRefresh(0);
+        return;
+      }
+      refresh({bypassCache: true, minGap: FOCUS_REFRESH_GAP_MS});
+    };
     const unsubscribe = store?.subscribe(() => {
       if (account() === owner) return;
       owner = account();
-      generation++; pending = false; lastRead = 0; groups = [];
-      refresh(); render();
+      generation++; pending = false; lastRead = 0; deferredPending = false;
+      clearTimeout(deferredTimer); deferredTimer = 0;
+      clearTimeout(resetTimer); resetTimer = 0;
+      groups = [];
+      refresh({bypassCache: true}); render();
     });
-    panel.addEventListener('toggle', () => { if (panel.matches(':popover-open')) refresh(true); });
+    panel.addEventListener('toggle', () => { if (panel.matches(':popover-open')) refresh({force: true, bypassCache: true}); });
     const language = new MutationObserver(render);
     language.observe(root, {attributes:true, attributeFilter:['lang']});
-    document.addEventListener('visibilitychange', passiveRefresh);
-    const interval = setInterval(passiveRefresh, 10 * 60 * 1000);
-    refresh(); render();
-    return () => {
-      generation++; clearInterval(interval); unsubscribe?.(); language.disconnect();
-      document.removeEventListener('visibilitychange', passiveRefresh);
-      panel.remove(); button.remove();
+    document.addEventListener('visibilitychange', onForeground);
+    window.addEventListener('focus', onForeground);
+    const interval = setInterval(pollRefresh, POLL_INTERVAL_MS);
+    refresh({bypassCache: false}); render();
+    return {
+      notifyTurnComplete,
+      remove() {
+        generation++;
+        clearTimeout(deferredTimer);
+        clearTimeout(resetTimer);
+        clearInterval(interval);
+        unsubscribe?.();
+        language.disconnect();
+        document.removeEventListener('visibilitychange', onForeground);
+        window.removeEventListener('focus', onForeground);
+        panel.remove(); button.remove();
+      }
     };
   }
 
@@ -741,10 +820,13 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     const composerActivity = new Map();
     const modelSelector = '[data-testid="agent-input-box"] .agy-composer-footer [data-testid="model-selector-trigger"]';
     function watchComposer(frame, agent, id) {
+      let wasRunning = false;
       const update = () => {
         const state = agent.getState();
         // Native CascadeRunStatus values: RUNNING = 2, BUSY = 4.
         const running = state?.conversationId === id && (state.status === 2 || state.status === 4);
+        if (wasRunning && !running) quotaController?.notifyTurnComplete();
+        wasRunning = running;
         frame.toggleAttribute('data-agy-processing', running);
       };
       const listener = agent.onDidChange(update);
@@ -1523,7 +1605,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       navLanguage.disconnect();
       accountMenu?.remove();
       quotaPreferenceObserver.disconnect();
-      removeQuota?.();
+      quotaController?.remove();
       usageUI.remove();
       home.remove();
       projectStyle.remove();
