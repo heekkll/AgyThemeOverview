@@ -1201,7 +1201,12 @@
       "Preferences": "環境設定",
       "Agent": "エージェント",
       "Refresh plan": "プランを更新",
-      "Refresh quota": "クォータを更新"
+      "Refresh quota": "クォータを更新",
+      "Voice": "音声",
+      "Permissions": "権限",
+      "Configure your interface layout, chat input, application behavior, and workspace defaults.": "インターフェースレイアウト、チャット入力、アプリの動作、ワークスペースのデフォルトを設定します。",
+      "Configure voice mode and speech dictation preferences.": "音声モードと音声入力の設定を構成します。",
+      "Control what the agent can access and run without asking for approval.": "確認を求めずにエージェントがアクセスおよび実行できる範囲を制御します。"
     },
     "tools": {
       "Exploring": "探査",
@@ -1739,7 +1744,8 @@
       "Version {version}": "バージョン {version}",
       "No settings match “{query}”": "「{query}」に一致する設定はありません",
       "Idle": "待機中",
-      "Needs Input": "入力待ち"
+      "Needs Input": "入力待ち",
+      "System": "システム"
     },
     "approvalActions": {
       "read access to this path": "このパスの読み取り",
@@ -1990,6 +1996,7 @@
     "sidebarStyle.card": "ミニマルカード",
     "sidebarStyle.gold": "ウォームゴールド + クールグレー",
     "sidebarStyle.plain": "標準フラット",
-    "account.switchAccount": "アカウントと切替"
+    "account.switchAccount": "アカウントと切替",
+    "fileMenu.addToChat": "チャットに追加"
   }
 }

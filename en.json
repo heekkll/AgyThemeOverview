@@ -1201,7 +1201,12 @@
       "Preferences": "Preferences",
       "Agent": "Agent",
       "Refresh plan": "Refresh plan",
-      "Refresh quota": "Refresh quota"
+      "Refresh quota": "Refresh quota",
+      "Voice": "Voice",
+      "Permissions": "Permissions",
+      "Configure your interface layout, chat input, application behavior, and workspace defaults.": "Configure your interface layout, chat input, application behavior, and workspace defaults.",
+      "Configure voice mode and speech dictation preferences.": "Configure voice mode and speech dictation preferences.",
+      "Control what the agent can access and run without asking for approval.": "Control what the agent can access and run without asking for approval."
     },
     "tools": {
       "Exploring": "Exploring",
@@ -1739,7 +1744,8 @@
       "Version {version}": "Version {version}",
       "No settings match “{query}”": "No settings match “{query}”",
       "Idle": "Idle",
-      "Needs Input": "Needs Input"
+      "Needs Input": "Needs Input",
+      "System": "System"
     },
     "approvalActions": {
       "read access to this path": "read access to this path",
@@ -1990,6 +1996,7 @@
     "sidebarStyle.card": "Minimal Card + Tree Indent",
     "sidebarStyle.gold": "Warm Gold + Cool Gray",
     "sidebarStyle.plain": "Native Flat",
-    "account.switchAccount": "Account & switch"
+    "account.switchAccount": "Account & switch",
+    "fileMenu.addToChat": "Add to Chat"
   }
 }

@@ -1201,7 +1201,12 @@
       "Preferences": "偏好设置",
       "Agent": "智能体",
       "Refresh plan": "刷新套餐",
-      "Refresh quota": "刷新额度"
+      "Refresh quota": "刷新额度",
+      "Voice": "语音",
+      "Permissions": "权限",
+      "Configure your interface layout, chat input, application behavior, and workspace defaults.": "配置界面布局、聊天输入、应用行为和工作区默认设置。",
+      "Configure voice mode and speech dictation preferences.": "配置语音模式和语音听写偏好设置。",
+      "Control what the agent can access and run without asking for approval.": "控制智能体无需询问确认即可访问和执行的操作。"
     },
     "tools": {
       "Exploring": "正在查看",
@@ -1739,7 +1744,8 @@
       "Version {version}": "版本 {version}",
       "No settings match “{query}”": "没有匹配“{query}”的设置",
       "Idle": "空闲",
-      "Needs Input": "等待输入"
+      "Needs Input": "等待输入",
+      "System": "系统"
     },
     "approvalActions": {
       "read access to this path": "读取此路径",
@@ -1990,6 +1996,7 @@
     "sidebarStyle.card": "极简微底色卡片",
     "sidebarStyle.gold": "暖金项目 + 冷灰对话",
     "sidebarStyle.plain": "原生扁平",
-    "account.switchAccount": "账号与切换"
+    "account.switchAccount": "账号与切换",
+    "fileMenu.addToChat": "添加到对话框"
   }
 }

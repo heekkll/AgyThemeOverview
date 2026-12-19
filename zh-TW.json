@@ -1201,7 +1201,12 @@
       "Preferences": "偏好設定",
       "Agent": "代理",
       "Refresh plan": "重新整理方案",
-      "Refresh quota": "重新整理額度"
+      "Refresh quota": "重新整理額度",
+      "Voice": "語音",
+      "Permissions": "權限",
+      "Configure your interface layout, chat input, application behavior, and workspace defaults.": "設定介面版面配置、聊天輸入、應用程式行為與工作區預設值。",
+      "Configure voice mode and speech dictation preferences.": "設定語音模式與語音聽寫偏好設定。",
+      "Control what the agent can access and run without asking for approval.": "控制代理無須詢問確認即可存取與執行的項目。"
     },
     "tools": {
       "Exploring": "正在查看",
@@ -1739,7 +1744,8 @@
       "Version {version}": "版本 {version}",
       "No settings match “{query}”": "沒有符合「{query}」的設定",
       "Idle": "閒置",
-      "Needs Input": "等待輸入"
+      "Needs Input": "等待輸入",
+      "System": "系統"
     },
     "approvalActions": {
       "read access to this path": "讀取此路徑",
@@ -1990,6 +1996,7 @@
     "sidebarStyle.card": "極簡微底色卡片",
     "sidebarStyle.gold": "暖金專案 + 冷灰對話",
     "sidebarStyle.plain": "原生扁平",
-    "account.switchAccount": "帳號與切換"
+    "account.switchAccount": "帳號與切換",
+    "fileMenu.addToChat": "加入對話框"
   }
 }

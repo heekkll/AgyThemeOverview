@@ -1201,7 +1201,12 @@
       "Preferences": "환경설정",
       "Agent": "에이전트",
       "Refresh plan": "요금제 새로고침",
-      "Refresh quota": "할당량 새로고침"
+      "Refresh quota": "할당량 새로고침",
+      "Voice": "음성",
+      "Permissions": "권한",
+      "Configure your interface layout, chat input, application behavior, and workspace defaults.": "인터페이스 레이아웃, 채팅 입력, 앱 동작 및 작업 공간 기본값을 구성합니다.",
+      "Configure voice mode and speech dictation preferences.": "음성 모드 및 음성 받아쓰기 환경설정을 구성합니다.",
+      "Control what the agent can access and run without asking for approval.": "승인을 요청하지 않고 에이전트가 액세스하고 실행할 수 있는 항목을 제어합니다."
     },
     "tools": {
       "Exploring": "오시는 길",
@@ -1739,7 +1744,8 @@
       "Version {version}": "버전 {version}",
       "No settings match “{query}”": "“{query}”과(와) 일치하는 설정이 없습니다",
       "Idle": "대기 중",
-      "Needs Input": "입력 필요"
+      "Needs Input": "입력 필요",
+      "System": "시스템"
     },
     "approvalActions": {
       "read access to this path": "이 경로 읽기",
@@ -1990,6 +1996,7 @@
     "sidebarStyle.card": "미니멀 카드",
     "sidebarStyle.gold": "웜 골드 + 쿨 그레이",
     "sidebarStyle.plain": "기본 플랫",
-    "account.switchAccount": "계정 및 전환"
+    "account.switchAccount": "계정 및 전환",
+    "fileMenu.addToChat": "채팅에 추가"
   }
 }

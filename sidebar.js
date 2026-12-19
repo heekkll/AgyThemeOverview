@@ -1313,6 +1313,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       notepadpp: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="3" fill="#70B953"/><path fill="#fff" d="M7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z"/></svg>',
       typora: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#F2F2F2" stroke="#999" stroke-width="1"/><path fill="#222" d="M7.5 7h9v2.2h-3.3V17h-2.4V9.2H7.5z"/></svg>',
       antigravity: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M12 3.2c-3.8 0-4.6 9.8-8.2 14.3-1.2 1.5.5 2.4 1.8 1.5 3.1-2.2 3.2-6.4 6.4-6.4s3.3 4.2 6.4 6.4c1.3.9 3 0 1.8-1.5C16.6 13 15.8 3.2 12 3.2z"/></svg>',
+      addToChat: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 20.5l1.4-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M12 8.5v6"/><path d="M9 11.5h6"/></svg>',
       notepad: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="#4BA3E3"/><path fill="#fff" d="M7.5 8h9v1.5h-9zm0 3.5h9V13h-9zm0 3.5h6v1.5h-6z"/></svg>',
       defaultApp: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M3 8h18v1.5H3z"/><circle cx="6.2" cy="6.2" r="0.9" fill="#E66465"/><circle cx="9.2" cy="6.2" r="0.9" fill="#F5B942"/><circle cx="12.2" cy="6.2" r="0.9" fill="#52C46E"/></svg>',
       explorer: '<svg class="agy-file-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F3C14B" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.2l2 2h6.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11z"/><path fill="#E3A92B" d="M3 9h18v1.2H3z"/></svg>',
@@ -1326,6 +1327,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
     document.body.append(menu);
 
     let currentHref = null;
+    let currentSource = null;
     let open = false;
     let subCloseTimer = 0;
 
@@ -1381,13 +1383,66 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       if (!open) return;
       open = false;
       currentHref = null;
+      currentSource = null;
       try { if (menu.matches(':popover-open')) menu.hidePopover(); } catch {}
+    }
+
+    function toFileUri(raw) {
+      const clean = String(raw || '').trim().replace(/#.*$/, '');
+      if (/^file:\/\//i.test(clean)) {
+        try { return new URL(clean).href; } catch { return clean; }
+      }
+      if (/^[A-Za-z]:[\\/]/.test(clean)) {
+        const normalized = clean.replace(/\\/g, '/');
+        return 'file:///' + normalized.split('/').map((seg, i) => i === 0 ? seg : encodeURIComponent(seg)).join('/');
+      }
+      if (clean.startsWith('/')) {
+        return 'file://' + clean.split('/').map(seg => encodeURIComponent(seg)).join('/');
+      }
+      return clean;
+    }
+
+    function addFileToChat(href, sourceTarget) {
+      const uri = toFileUri(href);
+      if (!uri) return;
+      const scope = sourceTarget instanceof Element
+        ? sourceTarget.closest('[data-testid="conversation-view"], [data-pane-id]')
+        : null;
+      const findEditable = rootEl => {
+        const list = rootEl ? [...rootEl.querySelectorAll('[data-testid="agent-input-box"] [contenteditable="true"]')] : [];
+        return list.find(el => el.offsetParent !== null) || list[0] || null;
+      };
+      const editable = findEditable(scope) || findEditable(document);
+      if (!editable) return;
+      let dropped = false;
+      try {
+        const dt = new DataTransfer();
+        dt.setData('application/vnd.code.uri-list', uri);
+        dt.setData('text/uri-list', uri);
+        const ev = new Event('drop', { bubbles: true, cancelable: true });
+        Object.defineProperty(ev, 'dataTransfer', { value: dt });
+        editable.dispatchEvent(ev);
+        dropped = ev.defaultPrevented;
+      } catch {}
+      editable.focus();
+      if (!dropped) {
+        let displayPath = uri.replace(/^file:\/\/\//i, '');
+        if (!/^[A-Za-z]:/.test(displayPath) && /^file:\/\//i.test(uri)) displayPath = '/' + displayPath;
+        try { displayPath = decodeURIComponent(displayPath); } catch {}
+        try { document.execCommand('insertText', false, displayPath + ' '); } catch {}
+      }
     }
 
     function trigger(action, appId) {
       const href = currentHref;
+      const sourceTarget = currentSource;
       hide();
-      if (!href || typeof window.__agyPureFileAction !== 'function') return;
+      if (!href) return;
+      if (action === 'addToChat') {
+        addFileToChat(href, sourceTarget);
+        return;
+      }
+      if (typeof window.__agyPureFileAction !== 'function') return;
       const payload = appId ? { action, appId, href } : { action, href };
       window.__agyPureFileAction(JSON.stringify(payload));
     }
@@ -1424,6 +1479,10 @@ function mountSidebar(css, version, localize, capabilities = {}) {
 
     function buildMenu() {
       menu.replaceChildren();
+      menu.append(makeItem(t('fileMenu.addToChat'), 'addToChat', icons.addToChat));
+      const topSep = document.createElement('div');
+      topSep.className = 'agy-file-menu-sep';
+      menu.append(topSep);
       menu.append(makeItem(t('fileMenu.open'), 'open'));
       if (hasVsCode) {
         menu.append(makeItem(t('fileMenu.openInVscode'), 'openInVscode', icons.vscode));
@@ -1521,8 +1580,9 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       menu.append(makeItem(t(isWin ? 'fileMenu.revealWin' : 'fileMenu.revealMac'), 'reveal'));
     }
 
-    function showAt(x, y, href) {
+    function showAt(x, y, href, sourceTarget) {
       currentHref = href;
+      currentSource = sourceTarget || null;
       buildMenu();
       menu.style.left = '0px';
       menu.style.top = '0px';
@@ -1550,7 +1610,7 @@ function mountSidebar(css, version, localize, capabilities = {}) {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      showAt(event.clientX, event.clientY, href);
+      showAt(event.clientX, event.clientY, href, event.target);
     }
 
     function onPointerDown(event) {

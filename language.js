@@ -812,9 +812,10 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
         (word === 'notice' && dataContainer.matches('[data-testid=model-selector-item]') && dataContainer.dataset.modelLabel?.toLowerCase() !== word);
       if (!safeAction && !status && !effort && !tooltip && !chatAction) return;
     }
+    if (!attr && word === 'system' && el.matches('[data-testid=settings-sidebar] h2')) return t('System');
     if (el.closest('[data-testid^="settings-nav-item-"]')) {
       const tab = el.closest('[data-testid^="settings-nav-item-"]').dataset.testid.slice('settings-nav-item-'.length);
-      if (!['General','App','Appearance','Shortcuts','Notifications','Models','Browser','Conversations','Provide Feedback','Developer','Agents','Environments','Credentials','Running'].includes(tab)) return;
+      if (!['General','App','Appearance','Voice','Shortcuts','Notifications','Models','Permissions','Browser','Conversations','Provide Feedback','Developer','Agents','Environments','Credentials','Running'].includes(tab)) return;
     }
     if (!attr && el.closest('[data-testid=section-header][data-section-id^="convgroup:"]')) return;
     if (!attr && el.closest('[data-testid=model-selector-trigger]') && !/^(?:select model|no model selected|low|medium|high|very high|extra high|minimal)$/.test(word)) return;
