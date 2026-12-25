@@ -815,7 +815,7 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     if (!attr && word === 'system' && el.matches('[data-testid=settings-sidebar] h2')) return t('System');
     if (el.closest('[data-testid^="settings-nav-item-"]')) {
       const tab = el.closest('[data-testid^="settings-nav-item-"]').dataset.testid.slice('settings-nav-item-'.length);
-      if (!['General','App','Appearance','Voice','Shortcuts','Notifications','Models','Permissions','Browser','Conversations','Provide Feedback','Developer','Agents','Environments','Credentials','Running'].includes(tab)) return;
+      if (!['General','App','Appearance','Voice','Shortcuts','Notifications','Models','Usage','Permissions','Browser','Conversations','Provide Feedback','Developer','Agents','Environments','Credentials','Running'].includes(tab)) return;
     }
     if (!attr && el.closest('[data-testid=section-header][data-section-id^="convgroup:"]')) return;
     if (!attr && el.closest('[data-testid=model-selector-trigger]') && !/^(?:select model|no model selected|low|medium|high|very high|extra high|minimal)$/.test(word)) return;
@@ -956,8 +956,10 @@ function mountLanguage(catalogs, preference, version, normalizePreference, creat
     const label = el.getAttribute('aria-label');
     if (el.title === 'Open side-by-side view' && el.closest('[data-testid=conversation-view]') && el.querySelector('button[title]'))
       el.setAttribute('data-agy-fork-source', '');
-    if ((label === 'Go Back' || label === 'Go Forward') && !el.hasAttribute('data-agy-history'))
-      el.dataset.agyHistory = label === 'Go Back' ? 'back' : 'forward';
+    if (!el.hasAttribute('data-agy-history') && el.tagName === 'BUTTON' && el.closest('.agy-inset-shell > .absolute.top-0.left-0')) {
+      if (label === 'Go Back' || el.querySelector('svg path[d^="M294.92-450"]')) el.dataset.agyHistory = 'back';
+      else if (label === 'Go Forward' || el.querySelector('svg path[d^="M665.08-450"]')) el.dataset.agyHistory = 'forward';
+    }
     for (const attr of attributes) if (el.hasAttribute(attr)) field(el, attr);
   }
 

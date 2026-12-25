@@ -740,7 +740,7 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       pointer-events: none;
       padding: 0 !important;
     }
-    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) {
+    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-agy-history="back"], [aria-label="Go Back"], [data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M294.92-450"]), button:has(svg path[d^="M665.08-450"]))) {
       position: absolute !important;
       top: 9px;
     }
@@ -749,13 +749,13 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       margin: 0 !important;
     }
     [data-testid="sidebar-toggle"] { left: var(--agy-sidebar-toggle-left, 90px); }
-    :is([data-agy-history="back"],[aria-label="Go Back"]) { right: 45px; }
-    :is([data-agy-history="forward"],[aria-label="Go Forward"]) { right: 8px; }
+    :is([data-agy-history="back"], [aria-label="Go Back"], :where(button:has(svg path[d^="M294.92-450"]))) { right: 45px; }
+    :is([data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M665.08-450"]))) { right: 8px; }
     :scope [data-testid="sidebar-search-button"] { right: 8px; top: 55px; }
   }
 
   @scope (html[data-agy-pure-sidebar] .agy-inset-shell > .absolute.top-0.left-0:has([data-testid="sidebar-search-button"])) {
-    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) {
+    :scope :is([data-testid="app-icon-new-conversation-button"], [data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-agy-history="back"], [aria-label="Go Back"], [data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M294.92-450"]), button:has(svg path[d^="M665.08-450"]))) {
       position: relative;
       width: 28px;
       height: 28px;
@@ -784,8 +784,8 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       opacity: 1;
       pointer-events: none;
     }
-    :scope :is([data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"])) > * { visibility: hidden; }
-    :scope :is([data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"]))::after {
+    :scope :is([data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-agy-history="back"], [aria-label="Go Back"], [data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M294.92-450"]), button:has(svg path[d^="M665.08-450"]))) > * { visibility: hidden; }
+    :scope :is([data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-agy-history="back"], [aria-label="Go Back"], [data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M294.92-450"]), button:has(svg path[d^="M665.08-450"])))::after {
       content: '';
       position: absolute;
       width: 16px;
@@ -794,8 +794,8 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       mask: var(--agy-icon) center / contain no-repeat;
     }
     [data-testid="sidebar-toggle"] { --agy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black'%3E%3Crect x='2' y='2.75' width='12' height='10.5' rx='2.3'/%3E%3Cpath d='M6 3v10'/%3E%3C/svg%3E"); }
-    :is([data-agy-history="back"],[aria-label="Go Back"]), :is([data-agy-history="forward"],[aria-label="Go Forward"]) { --agy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.75 4-4 4 4 4'/%3E%3C/svg%3E"); }
-    :is([data-agy-history="forward"],[aria-label="Go Forward"])::after { transform: scaleX(-1); }
+    :is([data-agy-history="back"], [aria-label="Go Back"], [data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M294.92-450"]), button:has(svg path[d^="M665.08-450"]))) { --agy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.75 4-4 4 4 4'/%3E%3C/svg%3E"); }
+    :is([data-agy-history="forward"], [aria-label="Go Forward"], :where(button:has(svg path[d^="M665.08-450"])))::after { transform: scaleX(-1); }
     [data-testid="sidebar-search-button"] { --agy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-linecap='round'%3E%3Ccircle cx='7.2' cy='7.1' r='4.8'/%3E%3Cpath d='m10.8 10.8 3.15 3.2'/%3E%3C/svg%3E"); }
   }
 
@@ -924,8 +924,10 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       height: var(--agy-titlebar-height) !important;
       background-color: var(--background) !important;
     }
-    /* Reserve the header inside the scrolling content so messages can pass behind it. */
-    [data-main-content-header]:has(+ [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"]) {
+    /* Reserve the header inside the scrolling content so messages can pass behind it,
+       but keep the header in normal flow when a top butter bar / banner is visible (2.43+ i18n/status banners)
+       so its Revert/Dismiss buttons never sit underneath the Windows titlebar controls. */
+    [data-main-content-header]:has(+ [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"]):not(:has(+ [data-main-content-body] > :first-child :is([data-testid*="butter-bar"], [role="status"], [role="alert"]))) {
       position: relative;
       z-index: 12;
       margin-bottom: calc(-1 * var(--agy-titlebar-height));
@@ -933,7 +935,7 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
     }
     /* The transparent header overlaps the conversation. Keep the overview and its
        narrow-window dismissal backdrop below the titlebar's hit targets. */
-    [data-main-content-header]:has(+ [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"])
+    [data-main-content-header]:has(+ [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"]):not(:has(+ [data-main-content-body] > :first-child :is([data-testid*="butter-bar"], [role="status"], [role="alert"])))
       + [data-main-content-body] [data-testid="overview-panel-host"] {
       > :is([data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-overlay"]) {
         top: calc(var(--agy-titlebar-height) + 8px);
@@ -941,11 +943,11 @@ html[data-agy-pure-sidebar][data-agy-sidebar-style]:not([data-agy-sidebar-style=
       }
       > [data-testid="overview-panel-overlay-backdrop"] { top: var(--agy-titlebar-height); }
     }
-    [data-main-content-header] + [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
+    [data-main-content-header]:not(:has(+ [data-main-content-body] > :first-child :is([data-testid*="butter-bar"], [role="status"], [role="alert"]))) + [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
       scroll-padding-top: var(--agy-titlebar-height);
       mask-image: linear-gradient(to bottom, rgb(0 0 0 / 7%), rgb(0 0 0 / 14%) 32px, black calc(var(--agy-titlebar-height) + 12px)) !important;
     }
-    [data-main-content-header] + [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] > :first-child {
+    [data-main-content-header]:not(:has(+ [data-main-content-body] > :first-child :is([data-testid*="butter-bar"], [role="status"], [role="alert"]))) + [data-main-content-body] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] > :first-child {
       padding-top: var(--agy-titlebar-height);
     }
     :scope:not(:has(> [data-testid="sidebar-split"] > [data-split-sash] [data-testid="sidebar-sash"])) > .absolute.top-0.left-0:has([data-testid="sidebar-search-button"]),
